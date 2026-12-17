@@ -9,19 +9,34 @@ on:
 jobs:
   build-kylin-arm64:
     runs-on: ubuntu-22.04
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Node.js on host (x64)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build renderer, preload and main JS on native x64 host
+        run: |
+          npm ci
+          npx vite build
+          npx tsc -p electron/tsconfig.json
+          npx vite build --config vite.preload.config.mjs
+          node scripts/copy-assets.js
+          rm -rf node_modules
 
       - name: Set up QEMU (ARM64 emulation)
         uses: docker/setup-qemu-action@v3
         with:
           platforms: arm64
 
-      - name: Build Kylin ARM64 deb inside Debian Bookworm ARM64 container
+      - name: Compile bytenode & package ARM64 deb inside Debian Bookworm container
         run: |
-          docker run --rm --platform linux/arm64 \
+          docker run --rm --platform linux/arm64 --shm-size=1g \
             -v "${{ github.workspace }}:/app" \
             -w /app \
             node:20-bookworm bash -c '
@@ -37,12 +52,8 @@ jobs:
 
               npm ci
               ./node_modules/.bin/electron-rebuild -f
-              npx vite build
-              npx tsc -p electron/tsconfig.json
-              npx vite build --config vite.preload.config.mjs
-              node scripts/copy-assets.js
-              xvfb-run -a ./node_modules/.bin/electron --no-sandbox scripts/compile-bytenode.js
-              USE_SYSTEM_FPM=true npx electron-builder --linux deb --arm64
+              xvfb-run -a ./node_modules/.bin/electron --no-sandbox --disable-gpu --disable-dev-shm-usage scripts/compile-bytenode.js
+              USE_SYSTEM_FPM=true npx electron-builder --linux deb --arm64 -c.deb.compression=gz
             '
 
       - name: Upload Kylin ARM64 artifacts
