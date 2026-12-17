@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "large_transfer_analysis",
+  "name": "大额整数交易分析示例",
+  "description": "分页读取所选对象的银行流水，识别超过阈值且为千元整数倍的交易",
+  "scope": {
+    "subjectTypes": ["person", "company", "bankCard"],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 20
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": ["id", "transaction_time", "amount"],
+        "optionalFields": [
+          "card_number",
+          "debit_credit_flag",
+          "opponent_name",
+          "opponent_account",
+          "summary"
+        ]
+      }
+    },
+    "resultActions": ["queryDataset", "openTransactionRows"]
+  },
+  "params": [
+    {
+      "key": "amountThreshold",
+      "label": "金额阈值",
+      "type": "number",
+      "required": true,
+      "default": 50000,
+      "min": 0,
+      "max": 100000000,
+      "step": 1000
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 50,
+    "maxRowsRead": 200000,
+    "maxResultRows": 10000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty_data",
+      "kind": "empty",
+      "selection": {
+        "subjects": [
+          { "id": "person_empty", "type": "person", "name": "空数据测试对象" }
+        ],
+        "bankCards": []
+      },
+      "params": { "amountThreshold": 50000 },
+      "fixtures": { "bank": [] },
+      "expect": { "success": true, "datasets": ["matches"] }
+    },
+    {
+      "id": "normal_match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": ["TEST-CARD-MATCH"]
+      },
+      "params": { "amountThreshold": 50000 },
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 10:00:00",
+            "amount": 80000,
+            "card_number": "TEST-CARD-MATCH",
+            "debit_credit_flag": "收入",
+            "opponent_name": "示例对方",
+            "opponent_account": "TEST-OPPONENT-001",
+            "summary": "示例大额整数交易"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-02 10:00:00",
+            "amount": 80500,
+            "card_number": "TEST-CARD-MATCH",
+            "debit_credit_flag": "支出",
+            "opponent_name": "未命中对方",
+            "opponent_account": "TEST-OPPONENT-002",
+            "summary": "金额不是千元整数倍"
+          }
+        ]
+      },
+      "expect": { "success": true, "datasets": ["matches"] }
+    }
+  ]
+}
