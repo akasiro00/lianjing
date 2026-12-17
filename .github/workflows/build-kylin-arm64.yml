@@ -30,7 +30,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends \
                 build-essential python3 git \
-                dpkg fakeroot rpm xz-utils xvfb ruby ruby-dev \
+                dpkg fakeroot rpm xz-utils xvfb xauth ruby ruby-dev \
                 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libgbm1
               gem install --no-document fpm
               node -v && npm -v && uname -m
