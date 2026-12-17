@@ -39,7 +39,10 @@ jobs:
               npm ci
               ./node_modules/.bin/electron-rebuild -f
               npx vite build
-              xvfb-run -a npm run build:electron
+              npx tsc -p electron/tsconfig.json
+              npx vite build --config vite.preload.config.mjs
+              node scripts/copy-assets.js
+              xvfb-run -a ./node_modules/.bin/electron --no-sandbox scripts/compile-bytenode.js
               npx electron-builder --linux deb --arm64
             '
 
