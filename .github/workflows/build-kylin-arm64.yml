@@ -19,12 +19,12 @@ jobs:
         with:
           platforms: arm64
 
-      - name: Build Kylin ARM64 deb inside Debian Bullseye ARM64 container
+      - name: Build Kylin ARM64 deb inside Debian Bookworm ARM64 container
         run: |
           docker run --rm --platform linux/arm64 \
             -v "${{ github.workspace }}:/app" \
             -w /app \
-            node:20-bullseye bash -c '
+            node:20-bookworm bash -c '
               set -e
               export DEBIAN_FRONTEND=noninteractive
               apt-get update
@@ -32,7 +32,7 @@ jobs:
                 build-essential python3 git \
                 dpkg fakeroot rpm xz-utils xvfb ruby ruby-dev \
                 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libgbm1
-              gem install --no-document fpm -v 1.15.1
+              gem install --no-document fpm
               node -v && npm -v && uname -m
 
               npm ci
