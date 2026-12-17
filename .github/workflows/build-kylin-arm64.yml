@@ -19,22 +19,20 @@ jobs:
         with:
           platforms: arm64
 
-      - name: Build Kylin ARM64 deb inside Ubuntu 22.04 ARM64 container
+      - name: Build Kylin ARM64 deb inside Debian Bullseye ARM64 container
         run: |
           docker run --rm --platform linux/arm64 \
             -v "${{ github.workspace }}:/app" \
             -w /app \
-            ubuntu:22.04 bash -c '
+            node:20-bullseye bash -c '
               set -e
               export DEBIAN_FRONTEND=noninteractive
               apt-get update
               apt-get install -y --no-install-recommends \
-                curl ca-certificates gnupg build-essential python3 git \
+                build-essential python3 git \
                 dpkg fakeroot rpm xz-utils xvfb ruby ruby-dev \
                 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libgbm1
-              gem install --no-document fpm
-              curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-              apt-get install -y nodejs
+              gem install --no-document fpm -v 1.15.1
               node -v && npm -v && uname -m
 
               npm ci
