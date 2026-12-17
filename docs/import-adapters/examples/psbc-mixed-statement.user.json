@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "import-adapter/v1",
+  "packageVersion": "1.0.0",
+  "id": "user_psbc_mixed_statement",
+  "name": "用户邮储银行混合流水适配器",
+  "dataType": "bank",
+  "fileTypes": ["xlsx", "xls"],
+  "targetApp": {
+    "minVersion": "0.0.0",
+    "maxTestedVersion": "0.0.0"
+  },
+  "adapter": {
+    "detect": {
+      "header": {
+        "scanRows": 50,
+        "expectedHeaders": [
+          "序号",
+          "交易时间",
+          "流水号",
+          "摘要",
+          "交易金额",
+          "账户余额",
+          "对方户名/钱包昵称",
+          "对方账号/钱包ID",
+          "对手行名",
+          "交易渠道",
+          "交易机构名称"
+        ],
+        "requiredHeaders": ["交易时间", "交易金额"],
+        "minMatches": 6
+      },
+      "titleHints": ["定期交易明细列表"],
+      "contextHints": ["账号/卡号", "开户机构名称", "产品名称"],
+      "confidence": {
+        "withContext": 95,
+        "withoutContext": 75
+      },
+      "reason": "识别到邮储交易明细表头和开户信息混合结构"
+    },
+    "normalize": {
+      "header": {
+        "scanRows": 50,
+        "expectedHeaders": [
+          "序号",
+          "交易时间",
+          "流水号",
+          "摘要",
+          "交易金额",
+          "账户余额",
+          "对方户名/钱包昵称",
+          "对方账号/钱包ID",
+          "对手行名",
+          "交易渠道",
+          "交易机构名称"
+        ],
+        "requiredHeaders": ["交易时间", "交易金额"],
+        "minMatches": 6
+      },
+      "contextRows": {
+        "includeRowsBeforeHeader": true,
+        "includeContextRowsAfterHeader": true
+      },
+      "dataRows": {
+        "skipBlankRows": true,
+        "skipRepeatedHeader": true,
+        "skipContextRows": true,
+        "stopAtFirstBlankAfterData": true,
+        "footerStartHints": ["机构名称", "日期", "操作员"]
+      },
+      "warnings": [
+        "开户信息和交易明细位于同一 Sheet，已将开户信息作为上下文补全到交易映射。",
+        "交易金额使用正负号表达借贷关系，系统会派生借贷方向并将金额按绝对值入库。"
+      ]
+    }
+  },
+  "templates": [
+    {
+      "id": "user_psbc_statement_template",
+      "name": "用户邮储银行查询流水模板",
+      "mappings": {
+        "户名": "account_name",
+        "账号/卡号": "account",
+        "账号": "account",
+        "卡号": "card_number",
+        "子账号": "sub_account",
+        "开户机构号": "open_org_code",
+        "开户机构名称": "open_org_name",
+        "产品名称": "transaction_type",
+        "证件号码": "id_card",
+        "账户状态": "account_status",
+        "交易时间": "transaction_time",
+        "流水号": "serial_number",
+        "摘要": "summary",
+        "交易金额": "amount",
+        "账户余额": "balance",
+        "利率": "remark",
+        "对方户名/钱包昵称": "opponent_name",
+        "对方账号/钱包ID": "opponent_account",
+        "对手行名": "opponent_bank",
+        "交易渠道": "channel",
+        "交易机构名称": "branch_name",
+        "是否代理人": "remark"
+      }
+    }
+  ]
+}

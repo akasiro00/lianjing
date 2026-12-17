@@ -39,7 +39,7 @@ tmp_check_db.js
 temp_test_50.csv
 verify_algo.ts
 .qwen/
-import-adapters/
+/import-adapters/
 scripts/debug-output.txt
 scripts/verify-output.txt
 scripts/verify-results.txt

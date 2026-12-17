@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "import-adapter/v2",
+  "packageVersion": "1.0.0",
+  "id": "boc_multi_sheet_statement",
+  "name": "中国银行多数据集流水适配器",
+  "dataType": "bank",
+  "fileTypes": ["xlsx", "xls"],
+  "workbook": {
+    "transactionDataset": "transactions",
+    "datasets": [
+      {
+        "id": "customers",
+        "role": "lookup",
+        "required": false,
+        "detect": {
+          "header": {
+            "scanRows": 20,
+            "expectedHeaders": ["证件号码", "客户名称", "客户联系电话", "客户联系手机号码", "客户住址地址", "客户邮箱地址"],
+            "requiredHeaders": ["证件号码", "客户名称"],
+            "minMatches": 4
+          },
+          "sheetNameHints": ["客户信息"],
+          "confidence": { "withContext": 96, "withoutContext": 88 },
+          "reason": "识别到客户联系信息数据集"
+        },
+        "extract": {
+          "kind": "table",
+          "header": {
+            "scanRows": 20,
+            "expectedHeaders": ["证件号码", "客户名称", "客户联系电话", "客户联系手机号码", "客户住址地址", "客户邮箱地址"],
+            "requiredHeaders": ["证件号码", "客户名称"],
+            "minMatches": 4
+          }
+        },
+        "fields": {
+          "id_card": ["证件号码"],
+          "account_name": ["客户名称"],
+          "phone": ["客户联系手机号码", "客户联系电话", "客户住宅电话", "客户单位电话"]
+        }
+      },
+      {
+        "id": "accounts",
+        "role": "lookup",
+        "detect": {
+          "header": {
+            "scanRows": 20,
+            "expectedHeaders": ["证件号码", "客户名称", "银行卡号", "银行账号", "账户状态", "开户网点"],
+            "requiredHeaders": ["银行卡号", "银行账号"],
+            "minMatches": 4
+          },
+          "sheetNameHints": ["账户信息"],
+          "confidence": { "withContext": 96, "withoutContext": 88 },
+          "reason": "识别到账户关系数据集"
+        },
+        "extract": {
+          "kind": "table",
+          "header": {
+            "scanRows": 20,
+            "expectedHeaders": ["证件号码", "客户名称", "银行卡号", "银行账号", "账户状态", "开户网点"],
+            "requiredHeaders": ["银行卡号", "银行账号"],
+            "minMatches": 4
+          }
+        },
+        "fields": {
+          "account_name": ["客户名称"],
+          "id_card": ["证件号码"],
+          "card_number": ["银行卡号"],
+          "account": ["银行账号"],
+          "account_status": ["账户状态"],
+          "open_org_name": ["开户网点"],
+          "open_org_code": ["开户网点代码"],
+          "open_date": ["开户日期"],
+          "currency": ["币种"]
+        }
+      },
+      {
+        "id": "subaccounts",
+        "role": "lookup",
+        "detect": {
+          "header": {
+            "scanRows": 20,
+            "expectedHeaders": ["账号", "卡号", "子账户账号", "子账户类别名称", "账户状态"],
+            "requiredHeaders": ["账号", "子账户账号"],
+            "minMatches": 3
+          },
+          "sheetNameHints": ["关联子账户"],
+          "confidence": { "withContext": 97, "withoutContext": 90 },
+          "reason": "识别到子账户关系数据集"
+        },
+        "extract": {
+          "kind": "table",
+          "header": {
+            "scanRows": 20,
+            "expectedHeaders": ["账号", "卡号", "子账户账号", "子账户类别名称", "账户状态"],
+            "requiredHeaders": ["账号", "子账户账号"],
+            "minMatches": 3
+          }
+        },
+        "fields": {
+          "account": ["账号"],
+          "card_number": ["卡号"],
+          "sub_account": ["子账户账号"]
+        }
+      },
+      {
+        "id": "transactions",
+        "role": "transaction",
+        "detect": {
+          "header": {
+            "scanRows": 50,
+            "expectedHeaders": ["交易时间", "交易账号", "交易卡号", "交易类型", "借贷标志", "币种", "交易金额", "交易后余额", "交易对方名称", "银行交易流水号"],
+            "requiredHeaders": ["交易时间", "交易账号", "交易金额"],
+            "minMatches": 8
+          },
+          "sheetNameHints": ["交易明细"],
+          "confidence": { "withContext": 98, "withoutContext": 92 },
+          "reason": "识别到交易明细数据集"
+        },
+        "extract": {
+          "kind": "table",
+          "header": {
+            "scanRows": 50,
+            "expectedHeaders": ["交易时间", "交易账号", "交易卡号", "交易类型", "借贷标志", "币种", "交易金额", "交易后余额", "交易对方名称", "银行交易流水号"],
+            "requiredHeaders": ["交易时间", "交易账号", "交易金额"],
+            "minMatches": 8
+          },
+          "dataRows": {
+            "skipBlankRows": true,
+            "skipRepeatedHeader": true,
+            "skipContextRows": true
+          }
+        },
+        "fields": {
+          "transaction_time": ["交易时间"],
+          "account": ["交易账号"],
+          "card_number": ["交易卡号"],
+          "transaction_type": ["交易类型"],
+          "debit_credit_flag": ["借贷标志"],
+          "currency": ["币种"],
+          "amount": ["交易金额"],
+          "balance": ["交易后余额"],
+          "opponent_name": ["交易对方名称"],
+          "opponent_account": ["交易对方账卡号"],
+          "opponent_bank": ["交易对方账号开户行"],
+          "teller_code": ["交易柜员号"],
+          "branch_name": ["交易网点名称"],
+          "trading_outlet": ["交易网点代码"],
+          "merchant": ["商户名称"],
+          "terminal_number": ["终端号"],
+          "ip_address": ["IP地址"],
+          "mac_address": ["MAC地址"],
+          "sub_serial_number": ["第三方支付流水号"],
+          "serial_number": ["银行交易流水号"],
+          "summary": ["交易摘要"],
+          "remark": ["备注"]
+        }
+      }
+    ],
+    "relations": [
+      {
+        "id": "transaction_to_subaccount",
+        "from": { "dataset": "transactions", "field": "account" },
+        "to": { "dataset": "subaccounts", "field": "sub_account" },
+        "normalizer": "account_number",
+        "cardinality": "many_to_one"
+      },
+      {
+        "id": "subaccount_to_account",
+        "from": { "dataset": "subaccounts", "field": "account" },
+        "to": { "dataset": "accounts", "field": "account" },
+        "normalizer": "account_number",
+        "cardinality": "many_to_one"
+      },
+      {
+        "id": "account_to_customer",
+        "from": { "dataset": "accounts", "field": "id_card" },
+        "to": { "dataset": "customers", "field": "id_card" },
+        "normalizer": "id_card",
+        "cardinality": "many_to_one"
+      }
+    ],
+    "enrichments": [
+      {
+        "targetField": "card_number",
+        "required": true,
+        "sources": [
+          { "dataset": "transactions", "field": "card_number", "validator": "card_number" },
+          { "dataset": "subaccounts", "field": "card_number", "via": ["transaction_to_subaccount"], "validator": "card_number" },
+          { "dataset": "accounts", "field": "card_number", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "card_number" }
+        ]
+      },
+      {
+        "targetField": "account_name",
+        "required": true,
+        "sources": [
+          { "dataset": "accounts", "field": "account_name", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "non_empty" },
+          { "dataset": "customers", "field": "account_name", "via": ["transaction_to_subaccount", "subaccount_to_account", "account_to_customer"], "validator": "non_empty" }
+        ]
+      },
+      {
+        "targetField": "id_card",
+        "sources": [
+          { "dataset": "accounts", "field": "id_card", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "id_card" }
+        ]
+      },
+      {
+        "targetField": "open_org_name",
+        "sources": [
+          { "dataset": "accounts", "field": "open_org_name", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "non_empty" }
+        ]
+      },
+      {
+        "targetField": "phone",
+        "sources": [
+          { "dataset": "customers", "field": "phone", "via": ["transaction_to_subaccount", "subaccount_to_account", "account_to_customer"], "validator": "phone" }
+        ]
+      },
+      {
+        "targetField": "open_date",
+        "sources": [
+          { "dataset": "accounts", "field": "open_date", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "non_empty" }
+        ]
+      },
+      {
+        "targetField": "open_org_code",
+        "sources": [
+          { "dataset": "accounts", "field": "open_org_code", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "non_empty" }
+        ]
+      },
+      {
+        "targetField": "account_status",
+        "sources": [
+          { "dataset": "accounts", "field": "account_status", "via": ["transaction_to_subaccount", "subaccount_to_account"], "validator": "non_empty" }
+        ]
+      },
+      {
+        "targetField": "sub_account",
+        "sources": [
+          { "dataset": "transactions", "field": "account", "validator": "account_number" }
+        ]
+      }
+    ]
+  },
+  "templates": [
+    {
+      "id": "boc_multi_sheet_template",
+      "name": "中国银行多数据集交易明细模板",
+      "mappings": {
+        "account_name": "account_name",
+        "account": "account",
+        "card_number": "card_number",
+        "id_card": "id_card",
+        "phone": "phone",
+        "transaction_time": "transaction_time",
+        "transaction_type": "transaction_type",
+        "debit_credit_flag": "debit_credit_flag",
+        "currency": "currency",
+        "amount": "amount",
+        "balance": "balance",
+        "opponent_name": "opponent_name",
+        "opponent_account": "opponent_account",
+        "opponent_bank": "opponent_bank",
+        "teller_code": "teller_code",
+        "branch_name": "branch_name",
+        "trading_outlet": "trading_outlet",
+        "merchant": "merchant",
+        "terminal_number": "terminal_number",
+        "ip_address": "ip_address",
+        "mac_address": "mac_address",
+        "sub_serial_number": "sub_serial_number",
+        "serial_number": "serial_number",
+        "summary": "summary",
+        "remark": "remark",
+        "open_date": "open_date",
+        "open_org_code": "open_org_code",
+        "open_org_name": "open_org_name",
+        "account_status": "account_status",
+        "sub_account": "sub_account",
+        "bank_name": "bank_name"
+      },
+      "defaults": {
+        "bank_name": "中国银行"
+      }
+    }
+  ]
+}

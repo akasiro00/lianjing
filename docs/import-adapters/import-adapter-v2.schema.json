@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ljxt.local/schemas/import-adapter-v2.schema.json",
+  "title": "廉镜银行流水导入适配包 v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packageVersion", "id", "name", "dataType", "fileTypes", "workbook", "templates"],
+  "properties": {
+    "schemaVersion": { "const": "import-adapter/v2" },
+    "packageVersion": { "$ref": "import-adapter-v1.schema.json#/$defs/semanticVersion" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+    "name": { "$ref": "import-adapter-v1.schema.json#/$defs/name100" },
+    "dataType": { "const": "bank" },
+    "fileTypes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "enum": ["xlsx", "xls", "csv"] }
+    },
+    "targetApp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minVersion": { "$ref": "import-adapter-v1.schema.json#/$defs/semanticVersion" },
+        "maxTestedVersion": { "$ref": "import-adapter-v1.schema.json#/$defs/semanticVersion" }
+      }
+    },
+    "derivedFrom": { "$ref": "import-adapter-v1.schema.json#/$defs/derivedFrom" },
+    "workbook": { "$ref": "#/$defs/workbook" },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "$ref": "import-adapter-v1.schema.json#/$defs/template" }
+    }
+  },
+  "$defs": {
+    "datasetId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "fieldKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "headerMatch": { "$ref": "import-adapter-v1.schema.json#/$defs/headerMatch" },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["withContext", "withoutContext"],
+      "properties": {
+        "withContext": { "type": "number", "minimum": 1, "maximum": 100 },
+        "withoutContext": { "type": "number", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "dataRows": { "$ref": "import-adapter-v1.schema.json#/$defs/dataRows" },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "detect", "extract", "fields"],
+      "properties": {
+        "id": { "$ref": "#/$defs/datasetId" },
+        "role": { "enum": ["transaction", "lookup"] },
+        "required": { "type": "boolean" },
+        "allowMultiple": { "type": "boolean" },
+        "detect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["header", "confidence", "reason"],
+          "properties": {
+            "header": { "$ref": "#/$defs/headerMatch" },
+            "sheetNameHints": {
+              "type": "array",
+              "maxItems": 32,
+              "items": { "$ref": "import-adapter-v1.schema.json#/$defs/text120" }
+            },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "reason": { "type": "string", "minLength": 1, "maxLength": 300 }
+          }
+        },
+        "extract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "header"],
+          "properties": {
+            "kind": { "enum": ["table", "key_value"] },
+            "header": { "$ref": "#/$defs/headerMatch" },
+            "dataRows": { "$ref": "#/$defs/dataRows" }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/fieldKey" },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": { "$ref": "import-adapter-v1.schema.json#/$defs/text120" }
+          }
+        }
+      }
+    },
+    "fieldRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "field"],
+      "properties": {
+        "dataset": { "$ref": "#/$defs/datasetId" },
+        "field": { "$ref": "#/$defs/fieldKey" }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "normalizer", "cardinality"],
+      "properties": {
+        "id": { "$ref": "#/$defs/datasetId" },
+        "from": { "$ref": "#/$defs/fieldRef" },
+        "to": { "$ref": "#/$defs/fieldRef" },
+        "normalizer": { "enum": ["text", "account_number", "card_number", "id_card"] },
+        "cardinality": { "const": "many_to_one" }
+      }
+    },
+    "enrichmentSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "field"],
+      "properties": {
+        "dataset": { "$ref": "#/$defs/datasetId" },
+        "field": { "$ref": "#/$defs/fieldKey" },
+        "via": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/datasetId" }
+        },
+        "validator": { "enum": ["non_empty", "account_number", "card_number", "id_card", "phone"] }
+      }
+    },
+    "enrichment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetField", "sources"],
+      "properties": {
+        "targetField": { "$ref": "#/$defs/fieldKey" },
+        "required": { "type": "boolean" },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/enrichmentSource" }
+        }
+      }
+    },
+    "workbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transactionDataset", "datasets"],
+      "properties": {
+        "transactionDataset": { "$ref": "#/$defs/datasetId" },
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/dataset" }
+        },
+        "relations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/relation" }
+        },
+        "enrichments": {
+          "type": "array",
+          "maxItems": 128,
+          "items": { "$ref": "#/$defs/enrichment" }
+        }
+      }
+    }
+  }
+}
