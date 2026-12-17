@@ -30,8 +30,9 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends \
                 curl ca-certificates gnupg build-essential python3 git \
-                dpkg fakeroot rpm xz-utils xvfb \
+                dpkg fakeroot rpm xz-utils xvfb ruby ruby-dev \
                 libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libgbm1
+              gem install --no-document fpm
               curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
               apt-get install -y nodejs
               node -v && npm -v && uname -m
@@ -43,7 +44,7 @@ jobs:
               npx vite build --config vite.preload.config.mjs
               node scripts/copy-assets.js
               xvfb-run -a ./node_modules/.bin/electron --no-sandbox scripts/compile-bytenode.js
-              npx electron-builder --linux deb --arm64
+              USE_SYSTEM_FPM=true npx electron-builder --linux deb --arm64
             '
 
       - name: Upload Kylin ARM64 artifacts
