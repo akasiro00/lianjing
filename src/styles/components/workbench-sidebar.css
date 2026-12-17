@@ -1,0 +1,124 @@
+.workbench-sidebar {
+  width: 320px;
+  background: var(--surface-card);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+  height: 100%;
+  overflow: hidden;
+}
+
+.workbench-sidebar .sidebar-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.workbench-sidebar .sidebar-item {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 50px !important;
+  height: 50px !important;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border-light);
+  transition: all var(--transition-base);
+}
+
+.workbench-sidebar .sidebar-item.active {
+  flex: 1 !important;
+  height: auto !important;
+  min-height: 0;
+  border-bottom: none;
+}
+
+.workbench-sidebar .sidebar-header {
+  height: 50px;
+  flex-shrink: 0;
+  cursor: pointer;
+  background-color: var(--surface-card);
+  user-select: none;
+  position: relative;
+  z-index: 1;
+}
+
+.workbench-sidebar .sidebar-header:hover {
+  background-color: var(--surface-hover);
+}
+
+.workbench-sidebar .header-content {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.workbench-sidebar .arrow-icon {
+  margin-right: 5px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  transition: transform var(--transition-base);
+}
+
+.workbench-sidebar .arrow-icon.is-active {
+  transform: rotate(90deg);
+}
+
+.workbench-sidebar .header-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-right: 10px;
+}
+
+.workbench-sidebar .header-badge {
+  margin-left: auto;
+}
+
+.workbench-sidebar .sidebar-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--surface-subtle);
+  position: relative;
+  min-height: 0;
+}
+
+.workbench-sidebar .sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.workbench-sidebar .sidebar-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.workbench-sidebar .sidebar-content::-webkit-scrollbar-thumb {
+  background: var(--color-text-placeholder);
+  border-radius: 3px;
+}
+
+.workbench-sidebar .sidebar-content::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+.workbench-sidebar .sidebar-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.workbench-sidebar .header-actions-wrapper {
+  position: absolute;
+  top: 0;
+  right: 20px;
+  z-index: 10;
+  height: 0;
+  overflow: visible;
+}

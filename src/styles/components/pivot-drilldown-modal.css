@@ -1,0 +1,92 @@
+.pivot-drilldown-dialog .el-dialog__body {
+  padding: 20px;
+}
+
+.pivot-drilldown-dialog .el-dialog__header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.pivot-drilldown-dialog .el-dialog__footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.drilldown-content {
+  display: flex;
+  height: 75vh;
+  min-height: 500px;
+  flex-direction: column;
+}
+
+.drilldown-tabs {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.drilldown-tabs > .el-tabs__content {
+  flex: 1;
+  overflow: hidden;
+}
+
+.drilldown-tabs > .el-tabs__content > .el-tab-pane {
+  height: 100%;
+}
+
+.drilldown-content .table-container {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.drilldown-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  margin-bottom: 8px;
+  background: var(--color-bg-sidebar);
+  border-radius: var(--border-radius-base);
+}
+
+.drilldown-toolbar .left-tools,
+.drilldown-toolbar .right-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drilldown-toolbar .result-info {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.drilldown-toolbar .result-info.with-subject {
+  margin-left: 10px;
+}
+
+.drilldown-content .table-wrapper {
+  flex: 1;
+  overflow: hidden;
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--border-radius-base);
+}
+
+.drilldown-content .context-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 8px;
+  color: var(--color-text-regular);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: var(--border-radius-base);
+  transition: all 0.2s;
+}
+
+.drilldown-content .context-menu-item:hover {
+  color: var(--color-primary);
+  background-color: var(--color-bg-hover);
+}

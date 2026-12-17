@@ -1,0 +1,78 @@
+.base-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.base-modal-content {
+  display: flex;
+  flex-direction: column;
+  width: 90%;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  animation: base-modal-in 0.3s ease-out;
+}
+
+.base-modal-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 30px;
+  color: #ffffff;
+  border-radius: 8px 8px 0 0;
+}
+
+.base-modal-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.base-modal-icon {
+  font-size: 24px;
+}
+
+.base-modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.base-modal-close-btn {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.base-modal-close-btn:hover {
+  color: #ffffff;
+}
+
+.base-modal-body {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-radius: 0 0 8px 8px;
+}
+
+@keyframes base-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

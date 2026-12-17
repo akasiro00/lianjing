@@ -1,0 +1,86 @@
+.bank-pivot-analysis .pivot-mode-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--surface-subtle);
+}
+
+.bank-pivot-analysis .mode-entry {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+}
+
+.bank-pivot-analysis .mode-entry .el-dropdown {
+  display: flex;
+  align-items: stretch;
+}
+
+.bank-pivot-analysis .mode-btn {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-regular);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.bank-pivot-analysis .mode-btn-dropdown {
+  padding-right: 7px;
+}
+
+.bank-pivot-analysis .mode-sub-label {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.bank-pivot-analysis .mode-caret {
+  margin-left: -2px;
+  font-size: 12px;
+}
+
+.bank-pivot-analysis .mode-btn:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.bank-pivot-analysis .mode-btn.active {
+  background: var(--surface-card);
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+
+.bank-pivot-analysis .mode-strip-meta {
+  margin-left: auto;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pivot-mode-dropdown-popper .el-dropdown-menu__item {
+  min-width: 120px;
+  font-size: 12px;
+}
+
+.pivot-mode-dropdown-popper .el-dropdown-menu__item.active {
+  color: var(--color-primary);
+  font-weight: 600;
+  background: var(--color-primary-light);
+}

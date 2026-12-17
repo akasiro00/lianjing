@@ -1,0 +1,42 @@
+.pivot-filter-selector {
+  min-width: 200px;
+  max-width: 300px;
+  max-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pivot-filter-search {
+  padding: 8px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.pivot-filter-actions {
+  padding: 4px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.pivot-filter-options-list {
+  flex: 1;
+  min-height: 100px;
+  overflow-y: auto;
+  padding: 8px 12px;
+}
+
+.pivot-filter-option-item {
+  margin-bottom: 4px;
+}
+
+.pivot-filter-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid #ebeef5;
+}
+
+.pivot-filter-selector .el-checkbox {
+  height: 24px;
+  display: flex;
+  align-items: center;
+}

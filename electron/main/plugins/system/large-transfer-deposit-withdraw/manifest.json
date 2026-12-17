@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "large_transfer_deposit_withdraw",
+  "name": "大额转账存取分析",
+  "description": "按选中银行卡或账号筛选大额转账、存款和取款流水。",
+  "category": "analysis-center",
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id",
+          "transaction_time",
+          "amount"
+        ],
+        "optionalFields": [
+          "account_name",
+          "card_number",
+          "account",
+          "bank_name",
+          "debit_credit_flag",
+          "transaction_type",
+          "opponent_name",
+          "opponent_account",
+          "opponent_card_number",
+          "summary",
+          "remark"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows",
+      "exportDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "amountThreshold",
+      "label": "交易金额阈值",
+      "type": "number",
+      "required": true,
+      "default": 10000,
+      "min": 0,
+      "max": 100000000,
+      "step": 1000
+    },
+    {
+      "key": "mode",
+      "label": "分析类型",
+      "type": "select",
+      "required": true,
+      "default": "all",
+      "options": [
+        {
+          "label": "全部",
+          "value": "all"
+        },
+        {
+          "label": "转账",
+          "value": "transfer"
+        },
+        {
+          "label": "存款",
+          "value": "deposit"
+        },
+        {
+          "label": "取款",
+          "value": "withdraw"
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 1000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty_data",
+      "kind": "empty",
+      "selection": {
+        "subjects": [
+          {
+            "id": "p0",
+            "type": "person"
+          }
+        ],
+        "bankCards": []
+      },
+      "params": {
+        "amountThreshold": 10000,
+        "mode": "all"
+      },
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "matches"
+        ]
+      }
+    },
+    {
+      "id": "normal_match",
+      "kind": "match",
+      "selection": {
+        "subjects": [
+          {
+            "id": "p1",
+            "type": "person"
+          }
+        ],
+        "bankCards": [
+          "CARD-1"
+        ]
+      },
+      "params": {
+        "amountThreshold": 10000,
+        "mode": "all"
+      },
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01",
+            "amount": 80000
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "matches"
+        ]
+      }
+    }
+  ],
+  "order": 100,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Money",
+    "order": 100,
+    "resultType": "summary-table",
+    "resultView": {
+      "type": "builtin",
+      "name": "LargeTransferResult",
+      "entry": "result.vue"
+    }
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "shareholder_dividend_analysis",
+  "name": "股东分红分析",
+  "description": "以已选股东、关联人或疑似分红人为锚点，识别同批次多人利益分配、非严格周期分红和伪装摘要线索。",
+  "category": "analysis-center",
+  "icon": "Connection",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows"
+    ]
+  },
+  "params": [
+    {
+      "key": "roleMode",
+      "label": "对象角色",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "label": "不区分角色",
+          "value": "auto"
+        },
+        {
+          "label": "分红接收人",
+          "value": "receiver"
+        },
+        {
+          "label": "分红发放人",
+          "value": "payer"
+        }
+      ]
+    },
+    {
+      "key": "batchWindowDays",
+      "label": "批次窗口(天)",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "step": 1
+    },
+    {
+      "key": "minRecipients",
+      "label": "最少收款人",
+      "type": "number",
+      "default": 3,
+      "min": 2,
+      "step": 1
+    },
+    {
+      "key": "minAmount",
+      "label": "单笔最小金额",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "step": 1000
+    },
+    {
+      "key": "amountTolerancePercent",
+      "label": "等额容差(%)",
+      "type": "number",
+      "default": 10,
+      "min": 0,
+      "step": 1
+    },
+    {
+      "key": "companyFundCarrierGroup",
+      "label": "公司资金承载人组",
+      "type": "string",
+      "default": "",
+      "placeholder": "法人、实控人、财务、出纳、股东、中间人等，逗号分隔"
+    },
+    {
+      "key": "companyInterestSourceGroup",
+      "label": "公司利益来源组",
+      "type": "string",
+      "default": "",
+      "placeholder": "公司、公户、客户、项目方、供应商等，逗号分隔"
+    },
+    {
+      "key": "dividendRecipientGroup",
+      "label": "分红对象组",
+      "type": "string",
+      "default": "",
+      "placeholder": "股东、隐名股东、干部本人、亲属、关系人等，逗号分隔"
+    },
+    {
+      "key": "sourceLookbackDays",
+      "label": "资金来源回看(天)",
+      "type": "number",
+      "default": 30,
+      "min": 1,
+      "step": 1
+    },
+    {
+      "key": "sourceMinAmount",
+      "label": "来源大额门槛",
+      "type": "number",
+      "default": 50000,
+      "min": 0,
+      "step": 10000
+    },
+    {
+      "key": "startDate",
+      "label": "开始日期",
+      "type": "date",
+      "default": ""
+    },
+    {
+      "key": "endDate",
+      "label": "结束日期",
+      "type": "date",
+      "default": ""
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 1000,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "收款人甲"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 1100,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "收款人乙"
+          },
+          {
+            "id": 3,
+            "transaction_time": "2026-01-01 11:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 900,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "收款人丙"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 170,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Connection",
+    "order": 170,
+    "resultType": "table",
+    "resultView": {
+      "type": "builtin",
+      "name": "ShareholderDividendAnalysisResult",
+      "entry": "result.vue"
+    }
+  }
+}

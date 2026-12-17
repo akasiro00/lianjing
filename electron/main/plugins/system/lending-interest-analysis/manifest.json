@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "lending_interest_analysis",
+  "name": "放贷吃息分析",
+  "description": "按已选对象及关联人识别疑似本金放出、本息回流、多笔追加本金和跨账户回款线索。",
+  "category": "analysis-center",
+  "icon": "Money",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows"
+    ]
+  },
+  "params": [
+    {
+      "key": "minAmount",
+      "label": "单笔最小出借金额",
+      "type": "number",
+      "default": 10000,
+      "min": 0,
+      "step": 1000
+    },
+    {
+      "key": "minInterestRate",
+      "label": "最低收益率(%)",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "step": 1
+    },
+    {
+      "key": "maxRepaymentMonths",
+      "label": "最长回款月数",
+      "type": "number",
+      "default": 24,
+      "min": 1,
+      "step": 1
+    },
+    {
+      "key": "referenceAnnualRate",
+      "label": "参考年化上限(%)",
+      "type": "number",
+      "default": 36,
+      "min": 0,
+      "step": 1
+    },
+    {
+      "key": "lenderAccountGroup",
+      "label": "出借人账户组",
+      "type": "string",
+      "default": "",
+      "placeholder": "本人、配偶、子女、控制企业、代持人等，逗号分隔"
+    },
+    {
+      "key": "borrowerAccountGroup",
+      "label": "借款人账户组",
+      "type": "string",
+      "default": "",
+      "placeholder": "借款人、配偶、控制公司、财务、中间人等，逗号分隔"
+    },
+    {
+      "key": "startDate",
+      "label": "开始日期",
+      "type": "date",
+      "default": ""
+    },
+    {
+      "key": "endDate",
+      "label": "结束日期",
+      "type": "date",
+      "default": ""
+    },
+    {
+      "key": "excludeOwnTransfers",
+      "label": "排除本人账户互转",
+      "description": "同一档案下的卡、或户名和证件号都相同的卡之间的转账不参与分析",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10000,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "疑似借款方"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 11000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "疑似借款方"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 160,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Money",
+    "order": 160,
+    "resultType": "table",
+    "resultView": {
+      "type": "builtin",
+      "name": "LendingInterestAnalysisResult",
+      "entry": "result.vue"
+    }
+  }
+}

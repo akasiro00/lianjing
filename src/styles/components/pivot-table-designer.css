@@ -1,0 +1,110 @@
+/* Pivot designer layout. */
+.pivot-designer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f5f7fa;
+}
+
+.pivot-designer .designer-toolbar {
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.pivot-designer .left-tools,
+.pivot-designer .right-tools {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.pivot-designer .toolbar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.pivot-designer .pivot-data-type-select {
+  width: 150px;
+}
+
+.pivot-designer .designer-content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pivot-designer .result-panel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  background: #fff;
+}
+
+.pivot-designer .config-sidebar {
+  z-index: 5;
+  flex-shrink: 0;
+  width: 350px;
+  height: 100%;
+  background: #fff;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.pivot-designer .sidebar-enter-active,
+.pivot-designer .sidebar-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pivot-designer .sidebar-enter-from,
+.pivot-designer .sidebar-leave-to {
+  width: 0;
+  opacity: 0;
+  transform: translateX(350px);
+}
+
+.pivot-designer .panel-section {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.pivot-designer .section-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #303133;
+  background: #f8f9fb;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.pivot-designer .result-meta {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: #909399;
+}
+
+.pivot-designer .result-section {
+  height: 100%;
+  overflow: hidden;
+}
+
+.pivot-designer .result-content {
+  flex: 1;
+  padding: 16px;
+  overflow: hidden;
+}

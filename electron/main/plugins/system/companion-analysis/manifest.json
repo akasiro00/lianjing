@@ -1,0 +1,212 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "com.sjfx.system.companion",
+  "name": "同行同住分析",
+  "description": "基于航班、铁路、住宿数据，挖掘与目标对象高频共同出行/入住的人员（寻找特定关系人）。",
+  "category": "relation",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": true,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "flight_departure": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "name",
+          "id_card",
+          "phone",
+          "flight_date",
+          "departure_airport",
+          "arrival_airport",
+          "airline",
+          "flight_number",
+          "departure_time",
+          "arrival_time",
+          "seat_number"
+        ]
+      },
+      "train": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "name",
+          "id_card",
+          "phone",
+          "train_number",
+          "departure_station",
+          "arrival_station",
+          "departure_time",
+          "seat_number",
+          "carriage_number",
+          "ticket_number",
+          "seat_type",
+          "ticket_agent"
+        ]
+      },
+      "hotel": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "name",
+          "id_card",
+          "phone",
+          "hotel_name",
+          "check_in_time",
+          "check_out_time",
+          "room_number",
+          "address",
+          "hotel_area",
+          "hotel_manager",
+          "room_count",
+          "bed_count",
+          "police_station"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "minCount",
+      "label": "最少同行次数",
+      "type": "number",
+      "required": true,
+      "default": 2
+    },
+    {
+      "key": "targetName",
+      "label": "目标人物姓名 (可选)",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "generic",
+    "dataset": "results",
+    "columns": [
+      {
+        "key": "person_a",
+        "label": "对象一",
+        "format": "text"
+      },
+      {
+        "key": "person_b",
+        "label": "对象二",
+        "format": "text"
+      },
+      {
+        "key": "frequency",
+        "label": "同行次数",
+        "format": "number"
+      },
+      {
+        "key": "details",
+        "label": "同行明细",
+        "format": "text"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [
+          {
+            "id": 1,
+            "type": "person",
+            "name": "测试对象"
+          }
+        ],
+        "bankCards": []
+      },
+      "params": {},
+      "fixtures": {
+        "flight_departure": [],
+        "train": [],
+        "hotel": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [
+          {
+            "id": 1,
+            "type": "person",
+            "name": "测试对象"
+          }
+        ],
+        "bankCards": []
+      },
+      "params": {},
+      "fixtures": {
+        "flight_departure": [
+          {
+            "id": 1,
+            "name": "测试对象",
+            "flight_date": "2026-01-01",
+            "flight_number": "CA1001"
+          },
+          {
+            "id": 2,
+            "name": "同行人员",
+            "flight_date": "2026-01-01",
+            "flight_number": "CA1001"
+          },
+          {
+            "id": 3,
+            "name": "测试对象",
+            "flight_date": "2026-01-02",
+            "flight_number": "CA1002"
+          },
+          {
+            "id": 4,
+            "name": "同行人员",
+            "flight_date": "2026-01-02",
+            "flight_number": "CA1002"
+          }
+        ],
+        "train": [],
+        "hotel": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ]
+}

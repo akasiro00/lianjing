@@ -1,0 +1,118 @@
+.el-button {
+  font-weight: 500;
+  border-radius: var(--border-radius-base);
+  transition: all var(--transition-fast);
+}
+
+.el-button:not(.is-text):not(.is-link):not(.is-circle):hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.el-button--primary:not(.is-plain) {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.el-button--primary:not(.is-plain):hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: #fff;
+}
+
+.el-button--primary.is-plain {
+  background: var(--color-primary-light);
+  border-color: var(--el-color-primary-light-5);
+  color: var(--color-primary);
+}
+
+.el-button--primary.is-plain:hover,
+.el-button--primary.is-plain:focus {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.el-button--primary.is-plain.is-disabled,
+.el-button--primary.is-plain.is-disabled:hover,
+.el-button--primary.is-plain.is-disabled:focus {
+  background: var(--color-primary-light);
+  border-color: var(--el-color-primary-light-7);
+  color: var(--color-primary);
+  opacity: 0.55;
+}
+
+.el-card {
+  background: var(--color-bg-container);
+  border: none !important;
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm) !important;
+  transition: box-shadow 0.3s;
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-md) !important;
+}
+
+.el-card__header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.el-table {
+  --el-table-header-bg-color: var(--color-bg-sidebar);
+  --el-table-row-hover-bg-color: var(--color-bg-hover);
+
+  border-radius: var(--border-radius-base);
+}
+
+.el-table th.el-table__cell {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  background: var(--color-bg-sidebar) !important;
+}
+
+.el-dialog {
+  overflow: hidden;
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.el-dialog__header {
+  padding: 20px 24px;
+  margin-right: 0;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.el-dialog__title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.el-dialog__body {
+  padding: 24px;
+}
+
+.el-dialog__footer {
+  padding: 16px 24px;
+  background: var(--color-bg-sidebar);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.el-input__wrapper {
+  border-radius: var(--border-radius-base);
+  box-shadow: 0 0 0 1px var(--color-border) inset !important;
+}
+
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--color-text-secondary) inset !important;
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow:
+    0 0 0 2px var(--color-primary-fade) inset,
+    0 0 0 1px var(--color-primary) inset !important;
+}

@@ -1,0 +1,353 @@
+.pivot-result-table {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: white;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 表格包装器 */
+.pivot-result-table .table-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 表头区域 - 固定高度，仅横向滚动 */
+.pivot-result-table .header-wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-shrink: 0;
+  background: white;
+}
+
+/* 隐藏表头区域的滚动条 */
+.pivot-result-table .header-wrapper::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+}
+
+.pivot-result-table .header-wrapper {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* 表头表格 */
+.pivot-result-table .header-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: white;
+}
+
+/* 数据区域 - 纵向+横向滚动 */
+.pivot-result-table .table-container {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+/* 虚拟滚动占位元素 */
+.pivot-result-table .table-phantom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 虚拟滚动内容 - GPU 加速 */
+.pivot-result-table .virtual-content {
+  position: relative;
+  will-change: transform;
+  transform: translateY(0);
+}
+
+/* 数据表格 */
+.pivot-result-table .data-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: white;
+}
+
+/* 筛选器工具栏 */
+.pivot-result-table .pivot-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 12px 16px;
+  background-color: #f0f2f5;
+  border-bottom: 1px solid #dcdfe6;
+  margin-bottom: 0;
+}
+
+.pivot-result-table .filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pivot-result-table .filter-label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+}
+
+.pivot-result-table .filter-trigger {
+  min-width: 120px;
+  padding: 4px 10px;
+  background: #fff;
+  border: 1px solid #dcdfe6;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.pivot-result-table .filter-trigger:hover {
+  border-color: #409eff;
+  background-color: #fdfdfd;
+}
+
+.pivot-result-table .filter-value {
+  font-size: 13px;
+  color: #303133;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pivot-result-table .pivot-table {
+  font-size: 12px;
+  color: #263445;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pivot-result-table .pivot-table th,
+.pivot-result-table .pivot-table td {
+  box-sizing: border-box;
+  border: 1px solid #c9d3dd;
+  height: 30px;
+  padding: 3px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 22px;
+}
+
+/* Excel 风格表头 */
+.pivot-result-table .corner-header,
+.pivot-result-table .col-header,
+.pivot-result-table .row-header,
+.pivot-result-table .value-header {
+  background-color: #d8e2eb;
+  color: #1f2d3d;
+  font-weight: 700;
+  text-align: left;
+}
+
+.pivot-result-table .col-header,
+.pivot-result-table .value-header {
+  width: 132px;
+  min-width: 132px;
+  text-align: center;
+  background-color: #d3dee8;
+}
+
+.pivot-result-table .corner-header {
+  background-color: #cdd9e4;
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  width: 180px;
+  min-width: 180px;
+}
+
+.pivot-result-table .row-header {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  width: 180px;
+  min-width: 180px;
+  background-color: #fff;
+  color: #263445;
+  font-weight: 500;
+}
+
+.pivot-result-table.has-row-selection .corner-header,
+.pivot-result-table.has-row-selection .row-header {
+  left: 106px;
+}
+
+.pivot-result-table .select-header,
+.pivot-result-table .select-cell,
+.pivot-result-table .index-header,
+.pivot-result-table .index-cell {
+  position: sticky;
+  background-color: #d8e2eb;
+  text-align: center;
+  z-index: 12;
+}
+
+.pivot-result-table .select-header,
+.pivot-result-table .select-cell {
+  left: 0;
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding: 0;
+}
+
+.pivot-result-table .index-header,
+.pivot-result-table .index-cell {
+  left: 40px;
+  width: 66px;
+  min-width: 66px;
+  max-width: 66px;
+  color: #303844;
+}
+
+.pivot-result-table .select-cell,
+.pivot-result-table .index-cell {
+  background-color: #f6f9fc;
+  font-weight: 500;
+}
+
+.pivot-result-table .select-cell input,
+.pivot-result-table .select-header input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* 小计/总计样式 */
+.pivot-result-table .is-total,
+.pivot-result-table .grand-total {
+  background-color: #e8f0fe !important;
+  font-weight: 700 !important;
+}
+
+.pivot-result-table .subtotal {
+  background-color: #fdf6ec;
+}
+
+/* 数据单元格 */
+.pivot-result-table .data-cell {
+  position: relative;
+  width: 132px;
+  min-width: 132px;
+  text-align: right;
+  background-color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  cursor: cell;
+}
+
+.pivot-result-table .data-table tr.is-row-selectable {
+  cursor: default;
+  user-select: none;
+}
+
+.pivot-result-table .data-table tr.is-row-selectable:hover td {
+  background-color: #eef6ff;
+}
+
+.pivot-result-table .data-table tr.is-row-selected td,
+.pivot-result-table .data-table tr.is-row-selected:hover td {
+  background-color: #dceeff;
+}
+
+.pivot-result-table .data-table tr.is-row-selected .select-cell,
+.pivot-result-table .data-table tr.is-row-selected .index-cell,
+.pivot-result-table .data-table tr.is-row-selected .row-header {
+  background-color: #cfe6ff;
+}
+
+.pivot-result-table .data-table tr.is-row-selected-full .index-cell {
+  color: #0f5fa8;
+  font-weight: 700;
+}
+
+.pivot-result-table .data-cell:hover {
+  background-color: #e8f0fe;
+}
+
+/* 无数据单元格 */
+.pivot-result-table .data-cell.no-data {
+  background-color: #f5f5f5;
+  color: #999;
+  cursor: default !important;
+}
+
+.pivot-result-table .data-cell.no-data:hover {
+  background-color: #f5f5f5;
+}
+
+.pivot-result-table .data-cell.no-data .cell-value {
+  color: #999;
+  font-style: italic;
+}
+
+/* 总计单元格 */
+.pivot-result-table .data-cell.grand-total {
+  background-color: #e8f0fe;
+  font-weight: 600;
+  cursor: default !important;
+}
+
+.pivot-result-table .data-cell.grand-total:hover {
+  background-color: #e8f0fe;
+}
+
+.pivot-result-table .data-cell.is-selected {
+  background-color: #dceeff;
+}
+
+.pivot-result-table .data-cell.is-income .cell-value {
+  color: #d96b7c;
+  font-weight: 600;
+}
+
+.pivot-result-table .data-cell.is-expense .cell-value {
+  color: #4cae58;
+  font-weight: 600;
+}
+
+.pivot-result-table .is-negative {
+  color: #d93025;
+}
+
+.pivot-result-table .cell-value {
+  display: inline-block;
+  width: 100%;
+}
+
+/* 辅助样式 */
+.pivot-result-table .corner-label {
+  font-size: 11px;
+  color: #70757a;
+}
+
+.pivot-result-table .col-field-corner {
+  text-align: left;
+  vertical-align: bottom;
+  color: #5f6368;
+  font-weight: normal;
+  font-size: 12px;
+  padding-bottom: 2px;
+}
+
+.pivot-result-table .row-field-header {
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+}

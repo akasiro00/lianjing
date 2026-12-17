@@ -1,0 +1,383 @@
+/* Money flow workspace panels. */
+.money-flow-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.money-flow-header {
+  padding: 20px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.money-flow-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #303133;
+  white-space: nowrap;
+}
+
+.money-flow-controls {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.money-flow-target-input {
+  width: 250px;
+}
+
+.money-flow-direction-select,
+.money-flow-depth-input {
+  width: 120px;
+}
+
+.money-flow-filter-panel {
+  padding: 10px;
+}
+
+.money-flow-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.money-flow-filter-row:last-child {
+  margin-bottom: 0;
+}
+
+.money-flow-filter-operator {
+  width: 80px;
+}
+
+.money-flow-filter-amount,
+.money-flow-filter-keywords {
+  width: 120px;
+}
+
+.money-flow-filter-actions {
+  text-align: right;
+  margin-top: 10px;
+  border-top: 1px dashed #eee;
+  padding-top: 10px;
+}
+
+.money-flow-content {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+  padding: 10px;
+}
+
+.money-flow-analysis-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.money-flow-chart-wrapper {
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.money-flow-sankey-region {
+  flex: 1;
+  min-height: 400px;
+  position: relative;
+}
+
+.money-flow-heatmap-region {
+  height: 250px;
+  flex-shrink: 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  z-index: 5;
+}
+
+.money-flow-height-control {
+  position: fixed;
+  right: 30px;
+  top: 150px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 10px 5px;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.money-flow-height-icon {
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+  color: #909399;
+  margin: 5px 0;
+  user-select: none;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.money-flow-height-icon:hover,
+.money-flow-height-icon.active {
+  background-color: #f0f2f5;
+  color: #409eff;
+}
+
+.money-flow-height-label {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 5px;
+}
+
+.money-flow-empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #909399;
+}
+
+.money-flow-empty-state .icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.money-flow-summary-content {
+  padding: 0 10px;
+}
+
+.money-flow-summary-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.money-flow-summary-item .label {
+  color: #909399;
+}
+
+.money-flow-summary-item .value {
+  font-weight: 500;
+  color: #303133;
+}
+
+.money-flow-divider {
+  height: 1px;
+  background: #ebeef5;
+  margin: 20px 0;
+}
+
+.money-flow-top-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.money-flow-top-list li {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  font-size: 13px;
+  border-bottom: 1px dashed #f2f2f2;
+  padding-bottom: 8px;
+}
+
+.money-flow-top-list .rank {
+  width: 20px;
+  height: 20px;
+  background: #f0f2f5;
+  color: #909399;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 20px;
+  margin-right: 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.money-flow-top-list li:nth-child(1) .rank {
+  background: #f56c6c;
+  color: #fff;
+}
+
+.money-flow-top-list li:nth-child(2) .rank {
+  background: #e6a23c;
+  color: #fff;
+}
+
+.money-flow-top-list li:nth-child(3) .rank {
+  background: #409eff;
+  color: #fff;
+}
+
+.money-flow-top-list .flow-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.money-flow-top-list .flow-nodes {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  color: #303133;
+  flex-wrap: wrap;
+}
+
+.money-flow-top-list .node-source,
+.money-flow-top-list .node-target {
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.money-flow-top-list .arrow {
+  margin: 0 8px;
+  color: #909399;
+}
+
+.money-flow-top-list .flow-amount {
+  color: #67c23a;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.money-flow-clickable-flow {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.money-flow-clickable-flow:hover {
+  background-color: #f5f7fa;
+}
+
+.money-flow-view-all-wrapper {
+  text-align: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #ebeef5;
+}
+
+.money-flow-alert-box {
+  margin-top: 20px;
+  padding: 10px;
+  background: #fef0f0;
+  color: #f56c6c;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.money-flow-cycle-list {
+  margin-top: 10px;
+  border-top: 1px dashed #fbc4c4;
+  padding-top: 10px;
+}
+
+.money-flow-cycle-item {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.money-flow-cycle-item .cycle-index {
+  font-weight: 700;
+  margin-right: 8px;
+  color: #f56c6c;
+}
+
+.money-flow-cycle-item .cycle-path {
+  word-break: break-all;
+  font-family: monospace;
+}
+
+.money-flow-clickable-table {
+  width: 100%;
+  cursor: pointer;
+}
+
+.money-flow-sub-text {
+  font-size: 12px;
+  color: #909399;
+}
+
+.money-flow-amount-text {
+  font-weight: 700;
+  color: #67c23a;
+}
+
+.money-flow-details-table {
+  height: 500px;
+}
+
+.money-flow-cell-text {
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.money-flow-report-container {
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.sankey-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.sankey-view-controls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+}
+
+.sankey-export-button {
+  margin-left: 10px;
+}
+
+.sankey-chart {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+}
+
+@media (max-width: 900px) {
+  .money-flow-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .money-flow-controls {
+    justify-content: flex-start;
+  }
+}

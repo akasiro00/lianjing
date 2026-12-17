@@ -1,0 +1,62 @@
+.bank-pivot-analysis .detail-table-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.bank-pivot-analysis .pivot-stat-footer {
+  flex: 0 0 auto;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-top: 1px solid var(--color-border);
+  background: var(--surface-subtle);
+  overflow-x: auto;
+}
+
+.bank-pivot-analysis .stat-item {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-base);
+  background: var(--surface-card);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bank-pivot-analysis .stat-item.wide {
+  min-width: 200px;
+}
+
+.bank-pivot-analysis .stat-item strong {
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bank-pivot-analysis .stat-item.income strong {
+  color: var(--color-success);
+}
+
+.bank-pivot-analysis .stat-item.expense strong,
+.bank-pivot-analysis .stat-item.negative strong {
+  color: var(--color-warning);
+}
+
+.bank-pivot-analysis .virtual-data-table .table-toolbar {
+  padding: 2px 0 4px;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.bank-pivot-analysis .virtual-data-table .table-footer {
+  padding: 3px 0 1px;
+  min-height: 26px;
+}

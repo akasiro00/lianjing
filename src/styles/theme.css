@@ -1,0 +1,179 @@
+:root {
+  /* --- Pro Analysis Brand Colors --- */
+  /* Primary: Deep Tech Blue */
+  --color-primary: #1664FF;
+  --color-primary-hover: #0E42D2;
+  --color-primary-active: #0025A0;
+  --color-primary-light: #E8F3FF;
+  --color-primary-fade: rgba(22, 100, 255, 0.1);
+
+  /* Secondary/Accent */
+  --color-secondary: #00B578;
+  /* Vibrant Green for success/money in */
+  --color-accent: #FF7D00;
+  /* Orange for alerts */
+
+  /* Status Colors */
+  --color-success: #00B42A;
+  --color-warning: #FF7D00;
+  --color-danger: #F53F3F;
+  --color-info: #1664FF;
+
+  /* Neutral / Text Colors (High Contrast) */
+  --color-text-primary: #1D2129;
+  --color-text-regular: #4E5969;
+  --color-text-secondary: #86909C;
+  --color-text-placeholder: #C9CDD4;
+  --color-text-disable: #E5E6EB;
+
+  /* Backgrounds & Layers */
+  --color-bg-body: #F2F3F5;
+  /* App Background */
+  --color-bg-container: #FFFFFF;
+  /* Card/Panel Background */
+  --color-bg-header: #FFFFFF;
+  /* Top Bar */
+  --color-bg-sidebar: #F7F8FA;
+  /* Side panels */
+  --color-bg-hover: #F2F3F5;
+
+  /* Borders */
+  --color-border: #E5E6EB;
+  --color-border-light: #F2F3F5;
+
+  /* Semantic Surfaces (组件级表面色，随主题自动切换) */
+  --color-bg-page: var(--color-bg-body);
+  --surface-card: var(--color-bg-container);
+  --surface-muted: var(--color-bg-body);
+  --surface-subtle: var(--color-bg-sidebar);
+  --surface-hover: var(--color-bg-hover);
+
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Radius (Modern Soft) */
+  --border-radius-sm: 2px;
+  --border-radius-base: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  /* Shadows (Depth System) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  /* Elevated Cards */
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  /* Modals/Floating */
+  --shadow-focus: 0 0 0 2px rgba(22, 100, 255, 0.2);
+
+  /* Motion */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Element Plus Override Mapping */
+:root {
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: #5B8EFF;
+  --el-color-primary-light-5: #8FB5FF;
+  --el-color-primary-light-7: #BED8FF;
+  --el-color-primary-light-9: var(--color-primary-light);
+  --el-color-success: var(--color-success);
+  --el-color-warning: var(--color-warning);
+  --el-color-danger: var(--color-danger);
+  --el-color-info: var(--color-info);
+
+  --el-text-color-primary: var(--color-text-primary);
+  --el-text-color-regular: var(--color-text-regular);
+  --el-text-color-secondary: var(--color-text-secondary);
+  --el-text-color-placeholder: var(--color-text-placeholder);
+
+  --el-border-color: var(--color-border);
+  --el-border-color-light: var(--color-border-light);
+
+  --el-bg-color-page: var(--color-bg-body);
+  --el-bg-color: var(--color-bg-container);
+
+  --el-border-radius-base: var(--border-radius-base);
+  --el-box-shadow-light: var(--shadow-sm);
+}
+
+/* Dark Mode Overrides */
+/* Dark Mode Overrides */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  /* Colors */
+  --color-primary-light: #162B4D;
+  --color-primary-fade: rgba(22, 100, 255, 0.2);
+
+  --color-text-primary: #F2F3F5;
+  --color-text-regular: #C9CDD4;
+  --color-text-secondary: #86909C;
+  --color-text-placeholder: #4E5969;
+  --color-text-disable: #4E5969;
+
+  /* Backgrounds */
+  --color-bg-body: #17171A;
+  /* Deep dark background */
+  --color-bg-container: #232324;
+  /* Panel background */
+  --color-bg-header: #232324;
+  --color-bg-sidebar: #1D1D20;
+  --color-bg-hover: #2C2C2F;
+
+  /* Borders */
+  --color-border: #363637;
+  --color-border-light: #2C2C2F;
+
+  /* Shadows (Adjusted for dark mode visibility) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+
+  /* Element Plus Dark Mode Vars Mapping */
+  --el-bg-color-page: var(--color-bg-body);
+  --el-bg-color: var(--color-bg-container);
+  --el-bg-color-overlay: var(--color-bg-container);
+  --el-text-color-primary: var(--color-text-primary);
+  --el-text-color-regular: var(--color-text-regular);
+  --el-text-color-secondary: var(--color-text-secondary);
+  --el-border-color: var(--color-border);
+  --el-border-color-light: var(--color-border-light);
+  --el-border-color-lighter: #2C2C2F;
+  --el-fill-color-blank: var(--color-bg-container);
+}
+
+/* Bright Mode (Pure White / High Contrast) */
+html[data-theme='bright'] {
+  color-scheme: light;
+  /* Brighter backgrounds */
+  --color-bg-body: #FFFFFF;
+  --color-bg-container: #FFFFFF;
+  --color-bg-header: #FFFFFF;
+  --color-bg-sidebar: #FAFAFA;
+  /* Very subtle separation */
+  --color-bg-hover: #F2F3F5;
+
+  /* Stronger Borders for contrast since backgrounds are white */
+  --color-border: #DCDFE6;
+  --color-border-light: #E4E7ED;
+
+  /* Element Plus Mapping */
+  --el-bg-color-page: var(--color-bg-body);
+  --el-bg-color: var(--color-bg-container);
+  --el-border-color: var(--color-border);
+}

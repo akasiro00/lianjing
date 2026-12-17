@@ -1,0 +1,45 @@
+#!/bin/bash
+# postinst script for ljxt deb package
+# 安装后自动配置 GPU 兼容性
+
+set -e
+
+APP_DIR="/opt/廉镜系统"
+EXE_NAME="ljxt"
+EXE_PATH="${APP_DIR}/${EXE_NAME}"
+REAL_PATH="${APP_DIR}/${EXE_NAME}.real"
+
+# 检查是否需要处理
+if [ ! -d "$APP_DIR" ] || [ ! -f "$EXE_PATH" ]; then
+    exit 0
+fi
+
+# 检查是否已经是包装器脚本
+if head -1 "$EXE_PATH" 2>/dev/null | grep -q "^#!/bin/bash"; then
+    exit 0
+fi
+
+# 备份原文件
+if [ ! -f "$REAL_PATH" ]; then
+    cp -a "$EXE_PATH" "$REAL_PATH"
+fi
+
+# 创建包装器脚本
+cat > "$EXE_PATH" << 'WRAPPER'
+#!/bin/bash
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL_BIN="$SCRIPT_DIR/ljxt.real"
+[ ! -f "$REAL_BIN" ] && { echo "错误: 找不到 $REAL_BIN"; exit 1; }
+export ELECTRON_DISABLE_GPU=1 DISABLE_HARDWARE_ACCELERATION=1 CHROMIUM_DISABLE_GPU=1
+export ELECTRON_DISABLE_GPU_PROCESS=1 MESA_LOADER_DRIVER_OVERRIDE=softpipe GALLIUM_DRIVER=llvmpipe
+export LLVMPIPE_FORCE_CPU=1 GDK_BACKEND=x11 MOZ_ENABLE_WAYLAND=0 ELECTRON_OZONE_PLATFORM_HINT=x11
+export DISABLE_WAYLAND=1 DISABLE_VULKAN=1 VK_ICD_FILENAMES=/dev/null
+exec "$REAL_BIN" "$@" --disable-gpu --disable-gpu-compositing --disable-gpu-rasterization \
+    --disable-gpu-process --disable-hardware-acceleration --no-sandbox --disable-dev-shm-usage \
+    --ozone-platform=x11 --use-gl=swiftshader --use-angle=swiftshader \
+    --disable-features=VaapiVideoDecoder,PlatformDecoder,Vulkan,OopRasterization,SkiaRenderer,HardwareAcceleration,VizDisplayCompositor
+WRAPPER
+
+chmod 755 "$EXE_PATH"
+
+exit 0

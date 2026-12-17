@@ -1,0 +1,63 @@
+.plugin-param-field {
+  min-width: 0;
+}
+
+.plugin-param-field--stacked {
+  margin-bottom: 16px;
+}
+
+.plugin-param-field--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plugin-param-field-label {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--color-text-regular);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.plugin-param-field--inline .plugin-param-field-label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.plugin-param-field-required {
+  color: var(--el-color-danger);
+}
+
+.plugin-param-field-help {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-hover);
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: help;
+}
+
+.algorithm-config-param-field .plugin-param-number-input,
+.algorithm-config-param-field .plugin-param-date-input,
+.algorithm-config-param-field .plugin-param-select,
+.algorithm-config-param-field .plugin-param-text-input {
+  width: 100%;
+}
+
+.plugin-result-param-field .plugin-param-number-input {
+  width: 128px;
+}
+
+.plugin-result-param-field .plugin-param-date-input,
+.plugin-result-param-field .plugin-param-select,
+.plugin-result-param-field .plugin-param-text-input {
+  width: 150px;
+}

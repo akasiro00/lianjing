@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "composite": true,
+        "module": "ESNext",
+        "moduleResolution": "Node",
+        "allowSyntheticDefaultImports": true,
+        "allowJs": true,
+        "noEmit": false,
+        "emitDeclarationOnly": true
+    },
+    "include": [
+        "vite.config.mjs"
+    ]
+}

@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "cash_withdrawal_relation",
+  "name": "取现关联分析",
+  "description": "识别取现流水，并按金额和时间窗口关联转出流水。",
+  "category": "analysis-center",
+  "icon": "Money",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id",
+          "transaction_time",
+          "amount"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_timestamp",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows"
+    ]
+  },
+  "params": [
+    {
+      "key": "windowMode",
+      "label": "时间窗口",
+      "type": "select",
+      "default": "after",
+      "options": [
+        { "label": "转出后", "value": "after" },
+        { "label": "前后窗口", "value": "around" },
+        { "label": "同日", "value": "same_day" }
+      ]
+    },
+    {
+      "key": "windowHours",
+      "label": "窗口小时数",
+      "type": "number",
+      "default": 24,
+      "min": 1,
+      "max": 720,
+      "step": 1
+    },
+    {
+      "key": "amountTolerance",
+      "label": "金额容差",
+      "type": "number",
+      "default": 100,
+      "min": 0,
+      "max": 1000000,
+      "step": 1
+    },
+    {
+      "key": "confidenceLevels",
+      "label": "取现置信度",
+      "type": "multiSelect",
+      "default": ["high", "medium"],
+      "options": [
+        { "label": "高", "value": "high" },
+        { "label": "中", "value": "medium" },
+        { "label": "低", "value": "low" }
+      ]
+    },
+    {
+      "key": "enableCombination",
+      "label": "组合匹配",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD-A",
+          "TEST-CARD-B"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD-A",
+          "TEST-CARD-B"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "甲",
+            "card_number": "TEST-CARD-A",
+            "amount": 1000,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "乙",
+            "opponent_card_number": "TEST-CARD-B",
+            "summary": "转账支出"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "乙",
+            "card_number": "TEST-CARD-B",
+            "amount": 1000,
+            "debit_credit_flag": "debit",
+            "transaction_type": "现金支取",
+            "summary": "ATM取现"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 40,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Money",
+    "order": 40,
+    "view": "cash_withdrawal_relation"
+  }
+}

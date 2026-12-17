@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "fund_trace",
+  "name": "资金溯源分析",
+  "description": "根据交易时间、金额比例和上下游账户识别资金流入后继续转出的可疑溯源路径。",
+  "category": "analysis-center",
+  "icon": "DataAnalysis",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows",
+      "exportDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "windowHours",
+      "label": "窗口(小时)",
+      "type": "number",
+      "default": 24,
+      "min": 1,
+      "step": 1
+    },
+    {
+      "key": "minAmount",
+      "label": "最小金额",
+      "type": "number",
+      "default": 1000,
+      "min": 0,
+      "step": 100
+    },
+    {
+      "key": "minRatio",
+      "label": "最小比例",
+      "type": "number",
+      "default": 0.8,
+      "min": 0,
+      "step": 0.1
+    },
+    {
+      "key": "maxRatio",
+      "label": "最大比例",
+      "type": "number",
+      "default": 1.2,
+      "min": 0,
+      "step": 0.1
+    },
+    {
+      "key": "maxDepth",
+      "label": "最大层级（暂未生效）",
+      "type": "number",
+      "default": 2,
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "description": "多层溯源尚未实现，目前只分析一层：流入 → 本账户 → 流出"
+    },
+    {
+      "key": "excludeOwnTransfers",
+      "label": "排除本人账户互转",
+      "description": "同一档案下的卡、或户名和证件号都相同的卡之间的转账不参与分析",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 1000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "资金来源"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 1000,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "资金去向"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 70,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "DataAnalysis",
+    "order": 70,
+    "resultView": {
+      "type": "builtin",
+      "name": "FundTraceResult",
+      "entry": "result.vue"
+    }
+  }
+}

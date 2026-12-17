@@ -1,0 +1,33 @@
+.analysis-result-table {
+  height: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.analysis-result-table .analysis-result-menu-item {
+  padding: 8px 15px;
+  font-size: 13px;
+  color: var(--color-text-regular);
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.analysis-result-table .analysis-result-menu-item:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.analysis-result-table .analysis-result-error {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.analysis-result-table .analysis-error-icon {
+  font-size: 48px;
+}

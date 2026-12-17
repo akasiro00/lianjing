@@ -1,0 +1,51 @@
+name: Build Kylin ARM64 (.deb)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-kylin-arm64:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (ARM64 emulation)
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Build Kylin ARM64 deb inside Ubuntu 22.04 ARM64 container
+        run: |
+          docker run --rm --platform linux/arm64 \
+            -v "${{ github.workspace }}:/app" \
+            -w /app \
+            ubuntu:22.04 bash -c '
+              set -e
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                curl ca-certificates gnupg build-essential python3 git \
+                dpkg fakeroot rpm xz-utils xvfb \
+                libgtk-3-0 libnss3 libasound2 libxss1 libxtst6 libgbm1
+              curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+              apt-get install -y nodejs
+              node -v && npm -v && uname -m
+
+              npm ci
+              ./node_modules/.bin/electron-rebuild -f
+              npx vite build
+              xvfb-run -a npm run build:electron
+              npx electron-builder --linux deb --arm64
+            '
+
+      - name: Upload Kylin ARM64 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lianjing-kylin-arm64-deb
+          path: dist_electron/*.deb
+          if-no-files-found: error

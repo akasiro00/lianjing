@@ -1,0 +1,282 @@
+/* ===== Case List Page ===== */
+
+.case-list-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background-color: var(--color-bg-page);
+}
+
+.case-list-filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.case-list-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.case-list-filter-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.case-list-search {
+  width: 240px;
+}
+
+.case-list-content {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.cases-grid {
+  padding-bottom: 20px;
+}
+
+.case-list-fade-in {
+  animation: caseListFadeIn 0.35s ease-out;
+}
+
+@keyframes caseListFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.case-list-container .hover-scale {
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.case-list-container .hover-scale:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.case-skeleton-card {
+  height: 100%;
+  border: none;
+  background: var(--surface-card);
+}
+
+.case-skeleton-body {
+  padding: 16px;
+}
+
+.case-skeleton-title {
+  margin-bottom: 12px;
+}
+
+.case-list-container .clickable-row {
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.case-list-table {
+  width: 100%;
+}
+
+.case-table-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.case-table-name-text {
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.case-table-closed-tag {
+  margin-left: 5px;
+}
+
+.case-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.case-danger-command {
+  color: var(--color-danger);
+}
+
+/* ===== Case Card (简洁卡片) ===== */
+
+.case-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.case-card:hover {
+  border-color: var(--color-primary-fade);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.case-card .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 8px;
+}
+
+.case-card .header-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.case-card .icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: 9px;
+}
+
+.case-card .case-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-card .lock-icon {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.case-card .folder-ear {
+  display: none;
+}
+
+.case-card .card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 16px 12px;
+}
+
+.case-card .status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.case-card .meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 0;
+  font-size: 13px;
+}
+
+.case-card .meta-row .label {
+  color: var(--color-text-secondary);
+}
+
+.case-card .meta-row .value {
+  font-family: "SF Mono", "Roboto Mono", monospace;
+  color: var(--color-text-regular);
+}
+
+.case-card .description {
+  display: -webkit-box;
+  padding: 6px 10px;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  background: var(--surface-muted);
+  border-radius: 6px;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.case-card .card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.case-card .action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.case-card .action-btn:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.case-card .closed-tag {
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .case-list-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .case-list-filter-right {
+    flex-wrap: wrap;
+  }
+
+  .case-list-search {
+    flex: 1 1 240px;
+  }
+}

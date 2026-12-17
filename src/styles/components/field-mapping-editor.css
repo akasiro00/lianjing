@@ -1,0 +1,138 @@
+.field-mapping-editor {
+  padding: 24px;
+}
+
+.field-mapping-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.field-mapping-title {
+  margin: 0;
+  color: #1f2d3d;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.field-mapping-actions,
+.field-mapping-searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field-mapping-searchbar {
+  margin-bottom: 16px;
+}
+
+.field-mapping-search-input {
+  width: 300px;
+}
+
+.field-system-tag {
+  margin-left: 8px;
+}
+
+.field-mapping-alert {
+  margin-bottom: 16px;
+}
+
+.field-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.field-icon-card {
+  min-width: 0;
+}
+
+.field-icon-card-header,
+.field-icon-key {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.field-icon-card-header {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-icon-key {
+  gap: 4px;
+  overflow: hidden;
+}
+
+.field-icon-key-text {
+  min-width: 0;
+  overflow: hidden;
+  color: #263445;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-icon-lock {
+  flex: 0 0 auto;
+  color: #909399;
+}
+
+.field-icon-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.field-icon-preview {
+  font-size: 36px;
+  line-height: 1;
+  user-select: none;
+}
+
+.field-icon-add-card {
+  min-height: 200px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b7280;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.field-icon-add-card:hover {
+  border-color: #409eff;
+  background: #eff6ff;
+  color: #409eff;
+}
+
+.field-icon-add-icon {
+  color: currentColor;
+}
+
+@media (max-width: 1280px) {
+  .field-icon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .field-mapping-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .field-icon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "same_counter_transaction",
+  "name": "同柜台交易分析",
+  "description": "根据柜员号、终端号、交易网点和时间窗口识别同柜台或近似同柜台交易。",
+  "category": "analysis-center",
+  "icon": "Tickets",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows",
+      "exportDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "windowMinutes",
+      "label": "窗口(分钟)",
+      "type": "number",
+      "default": 30,
+      "min": 1,
+      "step": 5,
+      "description": "同一柜员/终端相邻两笔交易间隔不超过该分钟数时归为同一组（可跨零点）"
+    },
+    {
+      "key": "minCount",
+      "label": "最少笔数",
+      "type": "number",
+      "default": 2,
+      "min": 2,
+      "step": 1
+    },
+    {
+      "key": "minPeople",
+      "label": "最少对象",
+      "type": "number",
+      "default": 2,
+      "min": 1,
+      "step": 1
+    },
+    {
+      "key": "minAmount",
+      "label": "最小金额",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "step": 100
+    },
+    {
+      "key": "startDate",
+      "label": "开始日期",
+      "type": "date",
+      "default": ""
+    },
+    {
+      "key": "endDate",
+      "label": "结束日期",
+      "type": "date",
+      "default": ""
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD",
+          "TEST-CARD-2"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 1000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "交易对手",
+            "teller_code": "TELLER-1"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 09:10:00",
+            "account_name": "测试对象乙",
+            "card_number": "TEST-CARD-2",
+            "amount": 1000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "交易对手",
+            "teller_code": "TELLER-1"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 110,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Tickets",
+    "order": 110,
+    "resultView": {
+      "type": "builtin",
+      "name": "SameCounterTransactionResult",
+      "entry": "result.vue"
+    }
+  }
+}

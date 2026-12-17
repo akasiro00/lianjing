@@ -1,0 +1,609 @@
+
+const config = {"mode":"holiday_travel","dataSources":[{"dataType":"flight_departure","table":"flight_departure_records","fields":["id","name","id_card","phone","flight_date","departure_airport","arrival_airport","airline","flight_number","departure_time","arrival_time","seat_number"]},{"dataType":"train","table":"railway_records","fields":["id","name","id_card","phone","train_number","departure_station","arrival_station","departure_time","seat_number","carriage_number","ticket_number","seat_type","ticket_agent"]}],"columns":[{"key":"passenger_name","label":"出行人"},{"key":"transport_type","label":"交通类型"},{"key":"date","label":"日期","format":"date"},{"key":"number","label":"班次"},{"key":"route","label":"路线"},{"key":"holiday","label":"节假日"}]};
+const text = value => String(value ?? '').trim();
+const number = value => {
+  const parsed = Number(String(value ?? '').replace(/,/g, ''));
+  return Number.isFinite(parsed) ? Math.abs(parsed) : 0;
+};
+const time = value => {
+  const parsed = new Date(String(value || '').replace(/-/g, '/')).getTime();
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+const direction = row => {
+  const flag = text(row.debit_credit_flag || row.transaction_type).toLowerCase();
+  if (['出','支','借','取','消费','转出','debit'].some(item => flag.includes(item))) return 'out';
+  if (['入','进','贷','存','收入','转入','credit'].some(item => flag.includes(item))) return 'in';
+  return Number(row.amount) < 0 ? 'out' : 'in';
+};
+const scalar = value => value === null || value === undefined
+  ? null
+  : (['string','number','boolean'].includes(typeof value) ? value : JSON.stringify(value));
+const readAll = source => {
+  const rows = [];
+  let cursor = null;
+  do {
+    if (sdk.progress.isCancelled()) throw new Error('[CANCELLED] system algorithm cancelled');
+    const page = sdk.data.queryPage({
+      dataType: source.dataType,
+      fields: source.fields,
+      cursor,
+      limit: 1000,
+      sort: [{ field: 'id', direction: 'asc' }]
+    });
+    rows.push(...page.rows);
+    cursor = page.nextCursor || null;
+  } while (cursor);
+  return rows;
+};
+module.exports = { run(input) {
+  const data = Object.fromEntries(config.dataSources.map(source => [source.dataType, readAll(source)]));
+  const params = input.params || {};
+  const selectedNames = new Set((input.selection?.subjects || []).map(subject => text(subject.name)).filter(Boolean));
+  const bank = data.bank || [];
+  const selectedCards = new Set((input.selection?.bankCards || []).map(text).filter(Boolean));
+  const ownerByCard = new Map();
+  bank.forEach(row => {
+    const card = text(row.card_number || row.account);
+    if (card && selectedCards.has(card) && !ownerByCard.has(card)) ownerByCard.set(card, text(row.account_name) || card);
+  });
+  selectedCards.forEach(card => { if (!ownerByCard.has(card)) ownerByCard.set(card, card); });
+  const rowsToIdText = values => JSON.stringify(Array.from(new Set(values
+    .map(value => value && typeof value === 'object' ? value.id : value)
+    .filter(value => value !== null && value !== undefined && text(value)))));
+  let rows = [];
+  if (config.mode === 'account_change') {
+    const groups = new Map();
+    bank.forEach(row => {
+      const account = text(row.card_number || row.account);
+      const at = time(row.transaction_time);
+      if (!account || !at) return;
+      if (!groups.has(account)) groups.set(account, {
+        account_name: text(row.account_name), card_number: account,
+        first_time: at, last_time: at, first_text: text(row.transaction_time), last_text: text(row.transaction_time),
+        transaction_count: 0, total_amount: 0, source_rows: [],
+      });
+      const group = groups.get(account);
+      group.transaction_count += 1; group.total_amount += number(row.amount); group.source_rows.push(row);
+      if (at < group.first_time) { group.first_time = at; group.first_text = text(row.transaction_time); }
+      if (at > group.last_time) { group.last_time = at; group.last_text = text(row.transaction_time); }
+    });
+    const anchorText = text(params.anchorDate) || new Date().toISOString().slice(0, 10);
+    const anchor = time(anchorText); const end = anchor + Math.max(0, Number(params.daysAfter || 0)) * 86400000;
+    rows = Array.from(groups.values())
+      .filter(group => group.transaction_count >= Number(params.minCount || 1) && group.total_amount >= Number(params.minAmount || 0))
+      .flatMap(group => {
+        const result = [];
+        if (group.first_time >= anchor && group.first_time <= end) result.push({
+          index: 0, status_label: '新增', account_name: group.account_name, card_number: group.card_number,
+          anchor_date: anchorText, transaction_count: group.transaction_count, total_amount: group.total_amount,
+          row_ids: rowsToIdText(group.source_rows),
+        });
+        if (group.last_time < anchor) result.push({
+          index: 0, status_label: '消失', account_name: group.account_name, card_number: group.card_number,
+          anchor_date: anchorText, transaction_count: group.transaction_count, total_amount: group.total_amount,
+          row_ids: rowsToIdText(group.source_rows),
+        });
+        return result;
+      }).map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'income_expense') {
+    const groups = new Map();
+    const classify = row => {
+      const value = (text(row.summary) + ' ' + text(row.transaction_type)).toLowerCase();
+      if (/工资|薪酬/.test(value)) return '工资';
+      if (/贷款|借款|还款/.test(value)) return '借贷';
+      if (/投资|理财|证券/.test(value)) return '投资理财';
+      if (/现金|取现|存现/.test(value)) return '现金';
+      if (/消费|购物|餐饮/.test(value)) return '消费';
+      return '其他';
+    };
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      const month = text(row.transaction_time).slice(0, 7);
+      const category = classify(row);
+      const subject = text(row.account_name || row.card_number || row.account);
+      const key = subject + '|' + category + '|' + (params.groupBy === 'month' ? month : 'all');
+      if (!groups.has(key)) groups.set(key, {
+        subject_name: subject, card_number: text(row.card_number || row.account), account_name: text(row.account_name),
+        bank_name: text(row.bank_name), group_name: params.groupBy === 'month' ? month + ' / ' + category : category,
+        category, month: params.groupBy === 'month' ? month : '', transaction_count: 0,
+        income_count: 0, income_amount: 0, expense_count: 0, expense_amount: 0, source_rows: [],
+      });
+      const group = groups.get(key); const amountValue = number(row.amount); group.transaction_count += 1; group.source_rows.push(row);
+      if (direction(row) === 'out') { group.expense_count += 1; group.expense_amount += amountValue; }
+      else { group.income_count += 1; group.income_amount += amountValue; }
+    });
+    const total = Array.from(groups.values()).reduce((sum, group) => sum + group.income_amount + group.expense_amount, 0);
+    rows = Array.from(groups.values()).map((group, index) => ({
+      ...group, index: index + 1, net_amount: group.income_amount - group.expense_amount,
+      total_amount: group.income_amount + group.expense_amount,
+      amount_ratio: total ? (group.income_amount + group.expense_amount) / total : 0,
+      row_ids: rowsToIdText(group.source_rows),
+    }));
+  } else if (config.mode === 'cash_relation') {
+    const cashPattern = /取现|现金支取|现金取款|柜面取款|atm|cashs*withdrawal/i;
+    const isCash = row => direction(row) === 'out' && cashPattern.test([
+      row.summary, row.remark, row.transaction_type, row.opponent_name, row.trading_outlet,
+    ].map(text).join(' '));
+    const transfers = bank.filter(row => direction(row) === 'out' && !isCash(row) && time(row.transaction_time));
+    const cashRows = bank.filter(row => isCash(row) && time(row.transaction_time));
+    const tolerance = Math.max(0, Number(params.amountTolerance || 100));
+    const windowHours = Math.max(1, Number(params.windowHours || 24));
+    const windowMode = text(params.windowMode || 'after');
+    const withinWindow = (transferAt, cashAt) => {
+      if (windowMode === 'same_day') return new Date(transferAt).toISOString().slice(0, 10) === new Date(cashAt).toISOString().slice(0, 10);
+      const diff = cashAt - transferAt;
+      return windowMode === 'around' ? Math.abs(diff) <= windowHours * 3600000 : diff >= 0 && diff <= windowHours * 3600000;
+    };
+    const counterpartMatches = (transfer, cash) => {
+      const targetCard = text(transfer.opponent_card_number || transfer.opponent_account);
+      const targetName = text(transfer.opponent_name);
+      const cashCard = text(cash.card_number || cash.account);
+      const cashName = text(cash.account_name);
+      return (!targetCard && !targetName) || targetCard === cashCard || (targetName && targetName === cashName);
+    };
+    transfers.forEach(transfer => cashRows.forEach(cash => {
+      if (transfer.id === cash.id || !counterpartMatches(transfer, cash)) return;
+      const transferAt = time(transfer.transaction_time); const cashAt = time(cash.transaction_time);
+      const amountDiff = Math.abs(number(transfer.amount) - number(cash.amount));
+      if (!withinWindow(transferAt, cashAt) || amountDiff > tolerance) return;
+      const timeDiff = Math.round(Math.abs(cashAt - transferAt) / 60000);
+      const riskScore = Math.max(0, Math.min(100, Math.round(95 - amountDiff / Math.max(tolerance || 1, 1) * 15 - timeDiff / 120)));
+      rows.push({
+        relation_type: '单笔转出-单笔取现', transfer_subject: text(transfer.account_name),
+        transfer_card: text(transfer.card_number || transfer.account), transfer_time: transfer.transaction_time,
+        transfer_amount: number(transfer.amount),
+        transfer_opponent: text(transfer.opponent_name || transfer.opponent_account || transfer.opponent_card_number) || '对方未知',
+        cash_subject: text(cash.account_name), cash_card: text(cash.card_number || cash.account),
+        cash_time: cash.transaction_time, cash_amount: number(cash.amount), time_diff_minutes: timeDiff,
+        amount_diff: amountDiff, confidence: riskScore >= 85 ? '高' : (riskScore >= 65 ? '中' : '低'), risk_score: riskScore,
+        reason: '转出后时间窗口命中；金额差不超过容差；流水摘要识别为取现', row_ids: rowsToIdText([transfer, cash]),
+      });
+    }));
+    rows = rows.sort((a, b) => b.risk_score - a.risk_score || a.amount_diff - b.amount_diff).slice(0, 500);
+  } else if (config.mode === 'common_feature') {
+    const groups = new Map();
+    bank.forEach(row => {
+      const card = text(row.card_number || row.account);
+      const commonValue = text(row.opponent_name || row.opponent_account || row.opponent_card_number);
+      if (!card || !commonValue) return;
+      if (!groups.has(commonValue)) groups.set(commonValue, new Map());
+      const owners = groups.get(commonValue);
+      if (!owners.has(card)) owners.set(card, {
+        common_value: commonValue, subject_name: text(row.account_name) || ownerByCard.get(card) || card,
+        card_number: card, transaction_count: 0, total_amount: 0, source_rows: [],
+      });
+      const owner = owners.get(card); owner.transaction_count += 1; owner.total_amount += number(row.amount); owner.source_rows.push(row);
+    });
+    const minDegree = Math.max(2, Number(params.minDegree || 2));
+    let groupIndex = 0;
+    groups.forEach(owners => {
+      if (owners.size < minDegree) return;
+      groupIndex += 1;
+      owners.forEach(owner => rows.push({
+        group_index: groupIndex, common_value: owner.common_value, subject_name: owner.subject_name,
+        card_number: owner.card_number, transaction_count: owner.transaction_count, total_amount: owner.total_amount,
+        row_ids: rowsToIdText(owner.source_rows),
+      }));
+    });
+  } else if (config.mode === 'mutual') {
+    const pairs = new Map();
+    const findTargetCard = row => {
+      const targetCard = text(row.opponent_card_number || row.opponent_account);
+      if (selectedCards.has(targetCard)) return targetCard;
+      const targetName = text(row.opponent_name);
+      return Array.from(ownerByCard.entries()).find(([, owner]) => owner === targetName)?.[0] || '';
+    };
+    bank.forEach(row => {
+      const sourceCard = text(row.card_number || row.account); const targetCard = findTargetCard(row);
+      if (!selectedCards.has(sourceCard) || !targetCard || sourceCard === targetCard) return;
+      const ordered = [sourceCard, targetCard].sort(); const pairKey = ordered.join('|');
+      if (!pairs.has(pairKey)) pairs.set(pairKey, {
+        subject_a_key: ordered[0], subject_a: ownerByCard.get(ordered[0]) || ordered[0],
+        subject_b_key: ordered[1], subject_b: ownerByCard.get(ordered[1]) || ordered[1],
+        transaction_count: 0, a_to_b_amount: 0, b_to_a_amount: 0, source_rows: [],
+      });
+      const pair = pairs.get(pairKey); pair.transaction_count += 1; pair.source_rows.push(row);
+      const goesFromSource = direction(row) === 'out';
+      const fromCard = goesFromSource ? sourceCard : targetCard;
+      if (fromCard === ordered[0]) pair.a_to_b_amount += number(row.amount); else pair.b_to_a_amount += number(row.amount);
+    });
+    rows = Array.from(pairs.values())
+      .filter(pair => pair.transaction_count >= Math.max(1, Number(params.minDegree || 1)))
+      .map(pair => ({ ...pair, row_ids: rowsToIdText(pair.source_rows) }));
+  } else if (config.mode === 'fund_report') {
+    let income = 0; let expense = 0;
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      if (direction(row) === 'out') expense += number(row.amount); else income += number(row.amount);
+    });
+    rows = [{
+      index: 1, section: '资金概览', metric: '收支汇总', subject: Array.from(selectedNames).join('、') || '所选账户',
+      count: bank.length, income_amount: income, expense_amount: expense, net_amount: income - expense,
+      total_amount: income + expense, note: '基于当前筛选范围生成', row_ids: rowsToIdText(bank),
+    }];
+  } else if (config.mode === 'network') {
+    const groups = new Map();
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      const sourceName = text(row.account_name || row.card_number || row.account);
+      const target = text(row.opponent_name || row.opponent_account || row.opponent_card_number);
+      if (!sourceName || !target) return;
+      const key = sourceName + '|' + target;
+      if (!groups.has(key)) groups.set(key, { source: sourceName, target, count: 0, in_amount: 0, out_amount: 0, source_rows: [] });
+      const group = groups.get(key); group.count += 1; group.source_rows.push(row);
+      group[direction(row) === 'out' ? 'out_amount' : 'in_amount'] += number(row.amount);
+    });
+    rows = Array.from(groups.values())
+      .filter(group => group.count >= Number(params.minCount || 1))
+      .map((group, index) => ({
+        ...group, index: index + 1, total_amount: group.in_amount + group.out_amount,
+        row_ids: rowsToIdText(group.source_rows),
+      }));
+  } else if (config.mode === 'large_amount') {
+    const threshold = Math.max(0, Number(params.threshold || 50000));
+    const modulus = Math.max(1, Number(params.modulus || 10000));
+    rows = bank
+      .filter(row => number(row.amount) >= threshold && Math.abs(number(row.amount) % modulus) < 0.000001)
+      .map(row => ({
+        transaction_time: row.transaction_time,
+        account_name: row.account_name,
+        card_number: row.card_number || row.account,
+        amount: number(row.amount),
+        opponent_name: row.opponent_name,
+        opponent_account: row.opponent_account || row.opponent_card_number,
+        summary: row.summary,
+        row_id: row.id,
+      }));
+  } else if (config.mode === 'fast_pass') {
+    const groups = new Map();
+    bank.forEach(row => {
+      const key = text(row.card_number || row.account) + '|' + text(row.transaction_time).slice(0, 10);
+      if (!groups.has(key)) groups.set(key, {
+        card_number: text(row.card_number || row.account),
+        account_name: text(row.account_name),
+        date: text(row.transaction_time).slice(0, 10),
+        total_in: 0,
+        total_out: 0,
+        source_rows: [],
+      });
+      const group = groups.get(key);
+      group.source_rows.push(row);
+      group[direction(row) === 'out' ? 'total_out' : 'total_in'] += number(row.amount);
+    });
+    const minAmount = Math.max(0, Number(params.minAmount || 10000));
+    const minRatio = Math.max(0, Number(params.matchRatio || 0.9));
+    rows = Array.from(groups.values())
+      .filter(group => group.total_in >= minAmount
+        && group.total_out / Math.max(group.total_in, 1) >= minRatio
+        && group.total_out / Math.max(group.total_in, 1) <= 1.2)
+      .map(group => ({
+        ...group, ratio: Number((group.total_out / group.total_in).toFixed(2)), row_ids: rowsToIdText(group.source_rows),
+      }));
+  } else if (config.mode === 'companion') {
+    const events = [];
+    (data.flight_departure || []).forEach(row => events.push({
+      key: text(row.flight_date) + '|' + text(row.flight_number), name: text(row.name), detail: '航班 ' + text(row.flight_number)
+    }));
+    (data.train || []).forEach(row => events.push({
+      key: text(row.departure_time) + '|' + text(row.train_number), name: text(row.name), detail: '铁路 ' + text(row.train_number)
+    }));
+    (data.hotel || []).forEach(row => events.push({
+      key: text(row.check_in_time) + '|' + text(row.hotel_name), name: text(row.name), detail: '住宿 ' + text(row.hotel_name)
+    }));
+    const byEvent = new Map();
+    events.filter(event => event.name).forEach(event => {
+      if (!byEvent.has(event.key)) byEvent.set(event.key, []);
+      byEvent.get(event.key).push(event);
+    });
+    const pairs = new Map();
+    byEvent.forEach(group => {
+      const unique = Array.from(new Map(group.map(event => [event.name, event])).values());
+      for (let i = 0; i < unique.length; i += 1) {
+        for (let j = i + 1; j < unique.length; j += 1) {
+          const a = unique[i]; const b = unique[j];
+          if (selectedNames.size && !selectedNames.has(a.name) && !selectedNames.has(b.name)) continue;
+          const key = [a.name, b.name].sort().join('|');
+          if (!pairs.has(key)) pairs.set(key, { person_a: a.name, person_b: b.name, frequency: 0, details: [] });
+          const pair = pairs.get(key); pair.frequency += 1; pair.details.push(a.detail);
+        }
+      }
+    });
+    rows = Array.from(pairs.values())
+      .filter(pair => pair.frequency >= Number(params.minCount || 2))
+      .map(pair => ({ ...pair, details: pair.details.join('；') }));
+  } else if (config.mode === 'fund_trace' || config.mode === 'short_time') {
+    const byCard = new Map();
+    bank.forEach(row => {
+      const card = text(row.card_number || row.account);
+      if (!card || !time(row.transaction_time) || number(row.amount) < Number(params.minAmount || 1000)) return;
+      if (!byCard.has(card)) byCard.set(card, []);
+      byCard.get(card).push(row);
+    });
+    const windowMs = Math.max(1, Number(params.windowHours || 24)) * 3600000;
+    const minRatio = Math.max(0, Number(params.minRatio || 0.8));
+    const maxRatio = Math.max(minRatio, Number(params.maxRatio || 1.2));
+    byCard.forEach((cardRows, card) => {
+      const ordered = cardRows.slice().sort((a, b) => time(a.transaction_time) - time(b.transaction_time));
+      ordered.filter(row => direction(row) === 'in').forEach(inRow => {
+        ordered.filter(row => direction(row) === 'out').forEach(outRow => {
+          const gap = time(outRow.transaction_time) - time(inRow.transaction_time);
+          const ratio = number(outRow.amount) / Math.max(number(inRow.amount), 1);
+          if (gap <= 0 || gap > windowMs || ratio < minRatio || ratio > maxRatio) return;
+          if (config.mode === 'fund_trace') {
+            rows.push({
+              index: 0,
+              source: text(inRow.opponent_name || inRow.opponent_account),
+              via_account: text(inRow.account_name) + ' / ' + card,
+              target: text(outRow.opponent_name || outRow.opponent_account),
+              path_text: text(inRow.opponent_name || inRow.opponent_account) + ' -> ' + text(inRow.account_name || card)
+                + ' -> ' + text(outRow.opponent_name || outRow.opponent_account),
+              in_time: inRow.transaction_time, out_time: outRow.transaction_time,
+              time_gap: Math.round(gap / 60000) + '分钟', in_amount: number(inRow.amount), out_amount: number(outRow.amount),
+              ratio: Number(ratio.toFixed(2)), depth: 1,
+              confidence: Math.max(0, Math.round((1 - Math.abs(1 - ratio)) * 100)),
+              row_ids: rowsToIdText([inRow, outRow]),
+            });
+          } else {
+            rows.push({
+              index: 0, card_number: card, income_time: inRow.transaction_time, expense_time: outRow.transaction_time,
+              income_amount: number(inRow.amount), expense_amount: number(outRow.amount), ratio: Number(ratio.toFixed(2)),
+              row_ids: rowsToIdText([inRow, outRow]),
+            });
+          }
+        });
+      });
+    });
+    rows = rows.slice(0, 1000).map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'lending') {
+    const groups = new Map();
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 10000)).forEach(row => {
+      const opponent = text(row.opponent_name || row.opponent_account || row.opponent_card_number);
+      if (!opponent) return;
+      if (!groups.has(opponent)) groups.set(opponent, { opponent, principal: [], repayment: [] });
+      groups.get(opponent)[direction(row) === 'out' ? 'principal' : 'repayment'].push(row);
+    });
+    groups.forEach(group => {
+      if (!group.principal.length || !group.repayment.length) return;
+      const principalAmount = group.principal.reduce((sum, row) => sum + number(row.amount), 0);
+      const repaymentAmount = group.repayment.reduce((sum, row) => sum + number(row.amount), 0);
+      const interest = repaymentAmount - principalAmount;
+      const rate = principalAmount ? interest / principalAmount * 100 : 0;
+      if (interest <= 0 || rate < Number(params.minInterestRate || 3)) return;
+      rows.push({
+        index: 0, clue_type: '疑似放贷吃息', borrower_name: group.opponent,
+        match_type: group.principal.length > 1 || group.repayment.length > 1 ? '汇总匹配' : '单笔匹配',
+        lender_names: Array.from(selectedNames).join('、') || text(group.principal[0].account_name),
+        repayment_receiver_names: Array.from(selectedNames).join('、') || text(group.repayment[0].account_name),
+        related_accounts: text(group.principal[0].card_number || group.principal[0].account),
+        principal_count: group.principal.length, principal_amount: principalAmount,
+        principal_out_time: group.principal[0].transaction_time,
+        repayment_count: group.repayment.length, repayment_amount: repaymentAmount,
+        repayment_time: group.repayment[group.repayment.length - 1].transaction_time,
+        suspected_interest: interest, interest_rate_text: rate.toFixed(2) + '%',
+        fund_path: (Array.from(selectedNames).join('、') || '所选对象') + ' -> ' + group.opponent + ' -> 所选对象',
+        risk_score: Math.min(100, Math.round(60 + rate)), risk_level: rate >= 10 ? '高度疑似' : '需关注',
+        row_ids: rowsToIdText(group.principal.concat(group.repayment)),
+      });
+    });
+    rows = rows.map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'collision') {
+    const groups = new Map();
+    const mode = text(params.mode || 'all');
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      const day = text(row.transaction_time).slice(0, 10);
+      const place = text(row.trading_outlet || row.branch_name || row.teller_code || row.terminal_number);
+      const amountKey = Math.round(number(row.amount) / Math.max(1, Number(params.amountTolerance || 1)));
+      const keys = [];
+      if (mode === 'all' || mode === 'same_day_location') keys.push(['同天地点', day + ' / ' + place]);
+      if (mode === 'all' || mode === 'same_counter') keys.push(['同柜台', day + ' / ' + place]);
+      if (mode === 'all' || mode === 'same_day_amount') keys.push(['同天同金额', day + ' / ' + amountKey]);
+      keys.forEach(([typeName, keyValue]) => {
+        const key = typeName + '|' + keyValue;
+        if (!groups.has(key)) groups.set(key, { collision_type: typeName, collision_key: keyValue, rows: [] });
+        groups.get(key).rows.push(row);
+      });
+    });
+    groups.forEach(group => {
+      const people = Array.from(new Set(group.rows.map(row => text(row.account_name || row.card_number || row.account)).filter(Boolean)));
+      if (people.length < Number(params.minPeople || 2)) return;
+      const cards = Array.from(new Set(group.rows.map(row => text(row.card_number || row.account)).filter(Boolean)));
+      rows.push({
+        index: 0, collision_type: group.collision_type, collision_key: group.collision_key,
+        involved_people: people.join('、'), people_count: people.length, cards: cards.join('、'), card_count: cards.length,
+        transaction_count: group.rows.length,
+        total_amount: group.rows.reduce((sum, row) => sum + number(row.amount), 0),
+        max_amount: Math.max(...group.rows.map(row => number(row.amount))),
+        row_ids: rowsToIdText(group.rows),
+      });
+    });
+    rows = rows.map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'pending') {
+    const groups = new Map();
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      const account = text(row.opponent_account || row.opponent_card_number);
+      const name = text(row.opponent_name);
+      if (!account && !name) return;
+      const key = account || name;
+      if (!groups.has(key)) groups.set(key, {
+        opponent_account: account, opponent_name: name, transaction_count: 0, total_amount: 0, source_rows: [],
+      });
+      const group = groups.get(key); group.transaction_count += 1; group.total_amount += number(row.amount); group.source_rows.push(row);
+    });
+    rows = Array.from(groups.values())
+      .filter(group => group.transaction_count >= Number(params.minCount || 100))
+      .map(group => ({ ...group, row_ids: rowsToIdText(group.source_rows) }));
+  } else if (config.mode === 'same_counter') {
+    const groups = new Map();
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      const counter = text(row.teller_code || row.terminal_number || row.trading_outlet);
+      if (!counter) return;
+      const key = counter + '|' + text(row.transaction_time).slice(0, 10);
+      if (!groups.has(key)) groups.set(key, { counter, rows: [] });
+      groups.get(key).rows.push(row);
+    });
+    groups.forEach(group => {
+      const people = Array.from(new Set(group.rows.map(row => text(row.account_name || row.card_number || row.account)).filter(Boolean)));
+      if (group.rows.length < Number(params.minCount || 2) || people.length < Number(params.minPeople || 1)) return;
+      const ordered = group.rows.slice().sort((a, b) => time(a.transaction_time) - time(b.transaction_time));
+      rows.push({
+        index: 0, counter_code: group.counter, outlet_name: text(group.rows[0].trading_outlet || group.rows[0].branch_name),
+        time_range: text(ordered[0].transaction_time) + ' - ' + text(ordered[ordered.length - 1].transaction_time),
+        participants: people.join('、'), people_count: people.length, transaction_count: group.rows.length,
+        total_amount: group.rows.reduce((sum, row) => sum + number(row.amount), 0),
+        max_amount: Math.max(...group.rows.map(row => number(row.amount))),
+        row_ids: rowsToIdText(group.rows),
+      });
+    });
+    rows = rows.map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'dividend') {
+    const byPayerDay = new Map();
+    bank.filter(row => direction(row) === 'out' && number(row.amount) >= Number(params.minAmount || 0)).forEach(row => {
+      const payer = text(row.account_name || row.card_number || row.account);
+      const day = text(row.transaction_time).slice(0, 10);
+      const key = payer + '|' + day;
+      if (!byPayerDay.has(key)) byPayerDay.set(key, { payer, day, rows: [] });
+      byPayerDay.get(key).rows.push(row);
+    });
+    byPayerDay.forEach(group => {
+      const recipients = Array.from(new Set(group.rows.map(row => text(row.opponent_name || row.opponent_account)).filter(Boolean)));
+      if (recipients.length < Number(params.minRecipients || 3)) return;
+      const total = group.rows.reduce((sum, row) => sum + number(row.amount), 0);
+      rows.push({
+        index: 0, clue_type: '疑似股东分红', fund_carrier: group.payer, source_names: group.payer,
+        batch_date_range: group.day, recipient_names: recipients.join('、'), distribution_objects: recipients.join('、'),
+        recipient_count: recipients.length, transaction_count: group.rows.length,
+        total_amount: total, distribution_amount: total, distribution_time: group.day,
+        amount_pattern: '批量分配', fund_path: group.payer + ' -> ' + recipients.join('、'),
+        clue_score: Math.min(100, 50 + recipients.length * 10), risk_level: recipients.length >= 5 ? '高度疑似' : '需关注',
+        row_ids: rowsToIdText(group.rows),
+      });
+    });
+    rows = rows.map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'time_relation') {
+    const calls = data.call || [];
+    const windowMs = Math.max(1, Number(params.windowMinutes || 30)) * 60000;
+    bank.filter(row => number(row.amount) >= Number(params.minAmount || 0)).forEach(tx => calls.forEach(call => {
+      const txTime = time(tx.transaction_time); const callTime = time(call.call_time);
+      if (!txTime || !callTime || Math.abs(txTime - callTime) > windowMs) return;
+      rows.push({
+        index: 0, transaction_time: tx.transaction_time, account_name: tx.account_name,
+        card_number: tx.card_number || tx.account, amount: number(tx.amount),
+        opponent: tx.opponent_name || tx.opponent_account, relation_type: '通话', event_time: call.call_time,
+        time_diff_minutes: Math.round(Math.abs(txTime - callTime) / 60000), phone: call.phone,
+        other_number: call.other_number, other_name: call.opponent_name,
+        event_summary: [call.call_type, call.location, call.base_station].map(text).filter(Boolean).join(' / '),
+        row_id: tx.id,
+      });
+    }));
+    rows = rows.slice(0, 1000).map((row, index) => ({ ...row, index: index + 1 }));
+  } else if (config.mode === 'timeline') {
+    rows = bank.filter(row => number(row.amount) >= Number(params.minAmount || 0))
+      .sort((a, b) => time(a.transaction_time) - time(b.transaction_time))
+      .map((row, index) => ({
+        index: index + 1, transaction_time: row.transaction_time, account_name: row.account_name,
+        card_number: row.card_number || row.account, amount: number(row.amount),
+        flag: row.debit_credit_flag || row.transaction_type,
+        opponent: row.opponent_name || row.opponent_account || row.opponent_card_number,
+        summary: row.summary || row.remark,
+        row_id: row.id,
+      }));
+  } else if (config.mode === 'coupling') {
+    const trips = [];
+    (data.hotel || []).forEach(row => trips.push({
+      name: text(row.name), at: time(row.check_in_time), detail: text(row.check_in_time) + ' [住宿] ' + text(row.hotel_name)
+    }));
+    (data.flight_departure || []).forEach(row => trips.push({
+      name: text(row.name),
+      at: time(row.flight_date || row.departure_time),
+      detail: text(row.flight_date) + ' [航班] ' + text(row.departure_airport) + '->' + text(row.arrival_airport)
+    }));
+    const windowMs = Math.max(0, Number(params.dayWindow || 3)) * 86400000;
+    const minAmount = Math.max(0, Number(params.minAmount || 5000));
+    bank.forEach(row => trips.forEach(trip => {
+      const txTime = time(row.transaction_time);
+      if (trip.name && trip.name === text(row.account_name) && number(row.amount) >= minAmount
+        && txTime && trip.at && Math.abs(txTime - trip.at) <= windowMs) {
+        rows.push({
+          beneficiary: row.account_name,
+          payer: row.opponent_name,
+          amount: number(row.amount),
+          transfer_time: row.transaction_time,
+          trip: trip.detail,
+          diff_days: Math.floor((txTime - trip.at) / 86400000),
+          row_id: row.id,
+        });
+      }
+    }));
+  } else if (config.mode === 'holiday_travel') {
+    const cities = text(params.sensitiveCities || '三亚,丽江,大理,杭州,厦门,桂林,成都,青岛')
+      .split(/[,，]/).map(item => item.trim()).filter(Boolean);
+    const trips = [];
+    (data.flight_departure || []).forEach(row => trips.push({
+      passenger_name: row.name, transport_type: '航班', date: text(row.flight_date), number: row.flight_number,
+      source: row.departure_airport, target: row.arrival_airport,
+    }));
+    (data.train || []).forEach(row => trips.push({
+      passenger_name: row.name, transport_type: '铁路', date: text(row.departure_time).slice(0, 10), number: row.train_number,
+      source: row.departure_station, target: row.arrival_station,
+    }));
+    rows = trips
+      .filter(trip => cities.some(city => text(trip.target).includes(city)))
+      .filter(trip => {
+        const value = trip.date.slice(5, 10);
+        return (value >= '01-01' && value <= '01-03') || (value >= '01-20' && value <= '02-20')
+          || (value >= '05-01' && value <= '05-05') || (value >= '10-01' && value <= '10-07');
+      })
+      .map(trip => ({
+        ...trip,
+        route: text(trip.source) + ' -> ' + text(trip.target),
+        holiday: trip.date.slice(5, 10) >= '10-01' ? '国庆'
+          : (trip.date.slice(5, 10) >= '05-01' ? '五一' : (trip.date.slice(5, 10) <= '01-03' ? '元旦' : '春节')),
+      }));
+  } else if (config.mode === 'relationship') {
+    const groups = new Map();
+    const touch = name => {
+      if (!groups.has(name)) groups.set(name, {
+        subject_name: Array.from(selectedNames).join('、') || '所选对象',
+        name, call_count: 0, transfer_count: 0, total_flow: 0, source_rows: [],
+      });
+      return groups.get(name);
+    };
+    (data.call || []).forEach(row => {
+      const name = text(row.opponent_name || row.other_number);
+      if (name) touch(name).call_count += 1;
+    });
+    bank.forEach(row => {
+      const name = text(row.opponent_name || row.opponent_account || row.opponent_card_number);
+      if (!name) return;
+      const group = touch(name); group.transfer_count += 1; group.total_flow += number(row.amount); group.source_rows.push(row);
+    });
+    const minCalls = Math.max(0, Number(params.minCallCount || 10));
+    const minTransfers = Math.max(0, Number(params.minTransferCount || 1));
+    rows = Array.from(groups.values())
+      .filter(group => group.call_count >= minCalls || group.transfer_count >= minTransfers)
+      .map(group => ({
+        ...group,
+        risk_label: group.call_count >= minCalls && group.transfer_count >= minTransfers
+          ? '高频通话+资金往来' : (group.call_count >= minCalls ? '高频通话' : '资金频繁往来'),
+        row_ids: rowsToIdText(group.source_rows),
+      }));
+  }
+  rows = rows.slice(0, 100000);
+  const technicalColumns = [
+    { key: 'row_id', label: '流水ID', format: 'text' },
+    { key: 'row_ids', label: '流水ID列表', format: 'text' },
+  ].filter(column => !config.columns.some(item => item.key === column.key));
+  const outputColumns = config.columns.concat(technicalColumns);
+  const dataset = sdk.output.createDataset({
+    name: 'results', label: '分析结果',
+    columns: outputColumns.map(column => ({ key: column.key, label: column.label, type: column.format || 'text' }))
+  });
+  for (let offset = 0; offset < rows.length; offset += 500) {
+    const pageRows = rows.slice(offset, offset + 500).map(row => Object.fromEntries(
+      outputColumns.map(column => [column.key, scalar(row[column.key])])
+    ));
+    if (pageRows.length) sdk.output.appendPage({ datasetId: dataset.datasetId, rows: pageRows });
+  }
+  sdk.progress.report({ percent: 100, message: '分析完成' });
+  return {
+    summary: { matchedCount: rows.length },
+    datasets: [{ datasetId: dataset.datasetId, name: 'results', label: '分析结果' }]
+  };
+} };

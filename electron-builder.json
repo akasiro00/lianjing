@@ -1,0 +1,90 @@
+{
+    "appId": "com.sjfx.app",
+    "productName": "廉镜系统",
+    "directories": {
+        "output": "dist_electron"
+    },
+    "files": [
+        "dist/**/*",
+        "dist-electron/**/*",
+        "package.json",
+        "scripts/run-electron.sh"
+    ],
+    "extraResources": [
+        {
+            "from": "plugin_examples",
+            "to": "plugin_examples"
+        },
+        {
+            "from": "electron/main/plugins/system",
+            "to": "plugins/system"
+        },
+        {
+            "from": "docs/import-adapters",
+            "to": "import-adapters"
+        },
+        {
+            "from": "electron/common",
+            "to": "common"
+        }
+    ],
+    "asar": true,
+    "asarUnpack": [
+        "**/node_modules/sqlite3/**/*",
+        "**/node_modules/bytenode/**/*",
+        "dist-electron/main/workers/excelDecryptWorker.js",
+        "dist-electron/main/services/excel-decryption/**/*"
+    ],
+    "afterPack": "scripts/after-pack.js",
+    "afterAllArtifactBuild": "scripts/after-build.js",
+    "win": {
+        "target": [
+            "nsis",
+            "portable"
+        ],
+        "icon": "public/icon.ico"
+    },
+    "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true,
+        "shortcutName": "廉镜系统"
+    },
+    "portable": {
+        "artifactName": "${productName}_Portable_${version}.${ext}"
+    },
+    "linux": {
+        "target": [
+            {
+                "target": "deb",
+                "arch": [
+                    "arm64",
+                    "x64"
+                ]
+            },
+            {
+                "target": "AppImage",
+                "arch": [
+                    "arm64",
+                    "x64"
+                ]
+            }
+        ],
+        "icon": "public/icon.png",
+        "category": "Office",
+        "maintainer": "sjfx",
+        "executableName": "lian-jing-system",
+        "desktop": {
+            "entry": {
+                "Name": "廉镜系统",
+                "Comment": "廉镜数据分析系统",
+                "Categories": "Office;Application;",
+                "StartupWMClass": "lian-jing-system"
+            }
+        }
+    },
+    "deb": {
+        "fpm": [
+            "--after-install=scripts/deb-postinst"
+        ]
+    }
+}

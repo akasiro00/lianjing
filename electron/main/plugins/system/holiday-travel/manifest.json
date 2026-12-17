@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "com.sjfx.system.holiday-travel",
+  "name": "节假日异常出行",
+  "description": "筛查春节、五一、十一等重要节假日期间，前往风景名胜区或非原籍地的异常出行记录。",
+  "category": "trace",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "flight_departure": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "name",
+          "id_card",
+          "phone",
+          "flight_date",
+          "departure_airport",
+          "arrival_airport",
+          "airline",
+          "flight_number",
+          "departure_time",
+          "arrival_time",
+          "seat_number"
+        ]
+      },
+      "train": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "name",
+          "id_card",
+          "phone",
+          "train_number",
+          "departure_station",
+          "arrival_station",
+          "departure_time",
+          "seat_number",
+          "carriage_number",
+          "ticket_number",
+          "seat_type",
+          "ticket_agent"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "year",
+      "label": "分析年份",
+      "type": "string",
+      "required": true,
+      "default": "2024"
+    },
+    {
+      "key": "sensitiveCities",
+      "label": "敏感城市 (逗号分隔)",
+      "type": "string",
+      "default": "三亚,丽江,大理,杭州,厦门,桂林,成都,青岛"
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "generic",
+    "dataset": "results",
+    "columns": [
+      {
+        "key": "passenger_name",
+        "label": "出行人",
+        "format": "text"
+      },
+      {
+        "key": "transport_type",
+        "label": "交通类型",
+        "format": "text"
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "format": "date"
+      },
+      {
+        "key": "number",
+        "label": "班次",
+        "format": "text"
+      },
+      {
+        "key": "route",
+        "label": "路线",
+        "format": "text"
+      },
+      {
+        "key": "holiday",
+        "label": "节假日",
+        "format": "text"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [
+          {
+            "id": 1,
+            "type": "person",
+            "name": "测试对象"
+          }
+        ],
+        "bankCards": []
+      },
+      "params": {},
+      "fixtures": {
+        "flight_departure": [],
+        "train": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [
+          {
+            "id": 1,
+            "type": "person",
+            "name": "测试对象"
+          }
+        ],
+        "bankCards": []
+      },
+      "params": {},
+      "fixtures": {
+        "flight_departure": [
+          {
+            "id": 1,
+            "name": "测试对象",
+            "flight_date": "2026-10-02",
+            "flight_number": "CA1001",
+            "departure_airport": "北京",
+            "arrival_airport": "三亚"
+          }
+        ],
+        "train": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ]
+}

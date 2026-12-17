@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "common_transaction_feature",
+  "name": "共同交易特征分析",
+  "description": "筛选勾选对象流水中共同存在的交易对象，并支持明细钻取。",
+  "category": "analysis-center",
+  "icon": "Connection",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows",
+      "exportDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "minDegree",
+      "label": "最小关联对象数",
+      "type": "number",
+      "required": true,
+      "default": 2,
+      "min": 2,
+      "max": 500,
+      "step": 1
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD-A",
+          "TEST-CARD-B"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD-A",
+          "TEST-CARD-B"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "甲",
+            "card_number": "TEST-CARD-A",
+            "amount": 100,
+            "debit_credit_flag": "debit",
+            "opponent_name": "共同交易对象"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "乙",
+            "card_number": "TEST-CARD-B",
+            "amount": 200,
+            "debit_credit_flag": "credit",
+            "opponent_name": "共同交易对象"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 10,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Connection",
+    "order": 10,
+    "view": "common_transaction_feature"
+  }
+}

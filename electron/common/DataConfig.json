@@ -1,0 +1,2096 @@
+{
+    "personal_info": {
+        "label": "个人信息",
+        "icon": "User",
+        "table": "personal_infos",
+        "fields": [
+            {
+                "key": "name",
+                "label": "姓名",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "名称",
+                    "姓名",
+                    "权利人"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "unique": true,
+                "primary": false,
+                "sensitive": false,
+                "aliases": [
+                    "身份证",
+                    "身份证号码",
+                    "证件号码",
+                    "证件号",
+                    "身份证号"
+                ]
+            },
+            {
+                "key": "gender",
+                "label": "性别",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "birth_date",
+                "label": "出生日期",
+                "type": "date",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "生日"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "ethnic",
+                "label": "民族",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "address",
+                "label": "户籍地址",
+                "type": "string",
+                "aliases": [
+                    "户籍地",
+                    "住址"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "phone",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "workplace",
+                "label": "工作单位",
+                "type": "string",
+                "aliases": [
+                    "单位",
+                    "服务处所"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "position",
+                "label": "职务",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "photo_path",
+                "label": "照片路径",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "marital_status",
+                "label": "婚姻状况",
+                "type": "string",
+                "aliases": [
+                    "婚姻"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "education",
+                "label": "学历",
+                "type": "string",
+                "aliases": [
+                    "文化程度",
+                    "最高学历",
+                    "学历水平"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "political_status",
+                "label": "政治面貌",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "height",
+                "label": "身高",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "blood_type",
+                "label": "血型",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "occupation",
+                "label": "职业",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "native_place",
+                "label": "籍贯",
+                "type": "string",
+                "aliases": [
+                    "籍贯省市",
+                    "祖籍"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "other_address",
+                "label": "其它地址",
+                "type": "string",
+                "is_system": true
+            }
+        ]
+    },
+    "bank": {
+        "label": "银行流水",
+        "icon": "Money",
+        "table": "bank_transactions",
+        "allow_extra_data": true,
+        "fields": [
+            {
+                "key": "account_name",
+                "label": "客户名称",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "客户名称",
+                    "客户",
+                    "户名",
+                    "账户名称",
+                    "本方户名",
+                    "本方姓名",
+                    "姓名",
+                    "查询对象名称"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "account",
+                "label": "本方账号",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "账号",
+                    "查询对象账号",
+                    "查询账号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "card_number",
+                "label": "本方卡号",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "sensitive": false,
+                "aliases": [
+                    "账号对应卡号",
+                    "卡号",
+                    "交易账号",
+                    "查询卡号",
+                    "产品号"
+                ]
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "cleaner": "idcard",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "身份证号",
+                    "身份证",
+                    "证件号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "phone",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "debit_credit_flag",
+                "label": "借贷方向",
+                "type": "transaction_type",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "sensitive": false,
+                "aliases": [
+                    "借贷",
+                    "收支",
+                    "借/贷",
+                    "资金流向",
+                    "借贷标志",
+                    "标志",
+                    "借贷方向"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "transaction_type",
+                "label": "交易类型",
+                "type": "string",
+                "aliases": [
+                    "交易类型",
+                    "业务类型",
+                    "交易种类"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "transaction_time",
+                "label": "交易时间",
+                "type": "datetime",
+                "required": true,
+                "aliases": [
+                    "交易日期",
+                    "日期",
+                    "发生时间",
+                    "时间",
+                    "time",
+                    "date"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "transaction_timestamp",
+                "label": "交易时间戳",
+                "type": "string",
+                "required": false,
+                "aliases": [
+                    "时间戳",
+                    "银行交易时间戳"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "amount",
+                "label": "交易金额",
+                "type": "decimal",
+                "required": true,
+                "aliases": [
+                    "交易额",
+                    "金额",
+                    "发生额",
+                    "money",
+                    "amount"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "balance",
+                "label": "余额",
+                "type": "decimal",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "sensitive": false,
+                "aliases": [
+                    "账户余额",
+                    "当前余额",
+                    "交易后余额",
+                    "交易余额"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "opponent_name",
+                "label": "对方户名",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "对方姓名",
+                    "对方户名",
+                    "对方账户名称",
+                    "对方账户名"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "opponent_card_number",
+                "label": "对方卡号",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "对方卡号",
+                    "交易对方卡号",
+                    "对手卡号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "opponent_account",
+                "label": "对方账号",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "对方账号",
+                    "交易对方账号",
+                    "对手账号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "opponent_id_card",
+                "label": "对方证件号码",
+                "type": "string",
+                "aliases": [
+                    "对方身份证",
+                    "对方证件号",
+                    "对方身份证号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "opponent_bank",
+                "label": "对方行名",
+                "type": "string",
+                "aliases": [
+                    "对方银行",
+                    "对方开户行名",
+                    "对方行号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "summary",
+                "label": "摘要",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "摘要",
+                    "用途",
+                    "交易用途",
+                    "交易附言",
+                    "摘要(附言)",
+                    "摘要码",
+                    "摘要码描述"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "remark",
+                "label": "备注",
+                "type": "string",
+                "aliases": [
+                    "备注",
+                    "注释"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "sub_serial_number",
+                "label": "子交易流水号",
+                "type": "string",
+                "required": false,
+                "aliases": [
+                    "子流水号",
+                    "次级流水号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "trading_outlet",
+                "label": "交易网点",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "subject_code",
+                "label": "科目代码",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "teller_code",
+                "label": "交易柜员编号",
+                "type": "string",
+                "aliases": [
+                    "柜员号",
+                    "授权柜员号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "subject_name",
+                "label": "科目名称",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "branch_name",
+                "label": "交易机构名称",
+                "type": "string",
+                "aliases": [
+                    "交易机构号",
+                    "交易机构"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "sub_account",
+                "label": "分账号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "serial_number",
+                "label": "交易流水号",
+                "type": "string",
+                "aliases": [
+                    "流水号",
+                    "交易流水"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "merchant",
+                "label": "商户名称",
+                "type": "string",
+                "aliases": [
+                    "交易场所",
+                    "商户"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "bank_name",
+                "label": "银行名称",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "ip_address",
+                "label": "交易IP",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "mac_address",
+                "label": "MAC地址",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "device_info",
+                "label": "设备信息",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "currency",
+                "label": "币种",
+                "type": "string",
+                "aliases": [
+                    "钞汇标志"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "open_date",
+                "label": "开户日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "open_org_code",
+                "label": "开户机构编号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "open_org_name",
+                "label": "开户机构名称",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "sensitive": false,
+                "aliases": [
+                    "开户行"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "account_status",
+                "label": "账户状态",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "machine_time",
+                "label": "机器时间",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "transaction_code",
+                "label": "交易码",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "ticket_number",
+                "label": "传票号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "channel",
+                "label": "交易渠道",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "service_interface",
+                "label": "服务界面",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "terminal_number",
+                "label": "终端号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "event_number",
+                "label": "事件编号",
+                "type": "string",
+                "is_system": true
+            }
+        ],
+        "entityExtraction": {
+            "primary": {
+                "entityType": "person",
+                "required": [
+                    "name"
+                ],
+                "name": [
+                    "account_name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "extra": {},
+                "accounts": [
+                    "card_number"
+                ]
+            }
+        }
+    },
+    "call": {
+        "label": "通话记录",
+        "icon": "Phone",
+        "table": "call_logs",
+        "entityExtraction": {
+            "primary": {
+                "entityType": "person",
+                "name": [
+                    "account_name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "required": [
+                    "phones",
+                    "name",
+                    "id_card"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "account_name",
+                "label": "客户姓名",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "姓名",
+                    "机主姓名",
+                    "机主"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "身份证",
+                    "身份证号",
+                    "证件号",
+                    "USER_ID"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "本机号码",
+                "type": "phone",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式",
+                    "本机",
+                    "USER_NUMBER",
+                    "MSISDN",
+                    "A_NUMBER"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "call_time",
+                "label": "通话时间",
+                "type": "datetime",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "START_TIME",
+                    "BEGIN_TIME",
+                    "起始时间",
+                    "呼叫开始时间"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "duration",
+                "label": "通话时长",
+                "type": "integer",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "DURATION",
+                    "CALL_DURATION",
+                    "时长",
+                    "呼叫时长"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "opponent_name",
+                "label": "对方姓名",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "对方户名",
+                    "OPP_NAME"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "other_number",
+                "label": "对方号码",
+                "type": "phone",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "对方手机",
+                    "OPP_USER_NUMBER",
+                    "OPP_NUMBER",
+                    "B_NUMBER"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "call_type",
+                "label": "呼叫类型",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "CALL_TYPE",
+                    "主被叫",
+                    "呼叫类型",
+                    "话单类型"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "location",
+                "label": "通话地点",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "base_station",
+                "label": "基站代码",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "imei",
+                "label": "IMEI",
+                "type": "string",
+                "aliases": [
+                    "MEID"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "imsi",
+                "label": "IMSI",
+                "type": "string",
+                "aliases": [
+                    "用户识别码"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "home_area",
+                "label": "号码归属地",
+                "type": "string",
+                "aliases": [
+                    "HOME_AREACODE",
+                    "OPP_HOME_AREACODE"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "transfer_number",
+                "label": "呼转时主叫",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "roaming_area",
+                "label": "漫游地",
+                "type": "string",
+                "aliases": [
+                    "ROAM_AREACODE",
+                    "OPP_ROAM_AREACODE"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "lac_id",
+                "label": "LAC_ID",
+                "type": "string",
+                "aliases": [
+                    "LAC",
+                    "位置区码"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "station_name",
+                "label": "基站名称",
+                "type": "string",
+                "aliases": [
+                    "CELL_ID",
+                    "CI",
+                    "小区号"
+                ],
+                "is_system": true
+            }
+        ]
+    },
+    "hotel": {
+        "label": "住宿登记",
+        "icon": "OfficeBuilding",
+        "table": "accommodation_logs",
+        "fields": [
+            {
+                "key": "name",
+                "label": "入住人姓名",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "入住人",
+                    "姓名",
+                    "客户姓名"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "身份证",
+                    "身份证号",
+                    "证件号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "hotel_name",
+                "label": "旅店名称",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "酒店名称",
+                    "酒店",
+                    "旅店"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "check_in_time",
+                "label": "入住时间",
+                "type": "datetime",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "入住日期",
+                    "进店时间",
+                    "进店日期"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "check_out_time",
+                "label": "退房时间",
+                "type": "datetime",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "离店时间",
+                    "离店日期",
+                    "退房日期"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "room_number",
+                "label": "房号",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "房间号码",
+                    "房间号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "address",
+                "label": "旅店地址",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "酒店地址",
+                    "住宿地址",
+                    "地址"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "hotel_area",
+                "label": "旅店区划",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "hotel_manager",
+                "label": "旅店负责人",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "酒店负责人",
+                    "负责人"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "room_count",
+                "label": "旅店房间数",
+                "type": "integer",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "房间数"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "bed_count",
+                "label": "旅店床位数",
+                "type": "integer",
+                "is_system": true
+            },
+            {
+                "key": "police_station",
+                "label": "所属派出所名称",
+                "type": "string",
+                "is_system": true
+            }
+        ],
+        "entityExtraction": {
+            "primary": {
+                "entityType": "person",
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "addresses": [],
+                "required": [
+                    "id_card"
+                ]
+            }
+        }
+    },
+    "flight_departure": {
+        "label": "民航离港",
+        "icon": "Plane",
+        "table": "flight_departure_records",
+        "fields": [
+            {
+                "key": "name",
+                "label": "旅客中文姓名",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "旅客姓名",
+                    "姓名",
+                    "中文姓名"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "身份证号",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "flight_date",
+                "label": "航班日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "departure_airport",
+                "label": "起飞港站",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "arrival_airport",
+                "label": "到达航站",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "airline",
+                "label": "航空公司",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "flight_number",
+                "label": "航班号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "departure_time",
+                "label": "离港时间",
+                "type": "datetime",
+                "is_system": true
+            },
+            {
+                "key": "arrival_time",
+                "label": "进港时间",
+                "type": "datetime",
+                "is_system": true
+            },
+            {
+                "key": "seat_number",
+                "label": "旅客座位",
+                "type": "string",
+                "is_system": true
+            }
+        ],
+        "entityExtraction": {
+            "primary": {
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "required": [
+                    "id_card"
+                ],
+                "entityType": "person"
+            }
+        }
+    },
+    "flight_booking": {
+        "label": "民航订票",
+        "icon": "Ticket",
+        "table": "flight_booking_records",
+        "entityExtraction": {
+            "primary": {
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "required": [
+                    "id_card"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "name",
+                "label": "旅客中文名",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "旅客姓名",
+                    "姓名",
+                    "中文姓名"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "身份证号",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "booking_time",
+                "label": "操作时间",
+                "type": "datetime",
+                "is_system": true
+            },
+            {
+                "key": "flight_date",
+                "label": "出发日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "departure_time",
+                "label": "出发时间",
+                "type": "datetime",
+                "is_system": true
+            },
+            {
+                "key": "departure_airport",
+                "label": "起飞机场",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "arrival_airport",
+                "label": "到达机场",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "arrival_date",
+                "label": "到达日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "arrival_time",
+                "label": "到达时间",
+                "type": "datetime",
+                "is_system": true
+            },
+            {
+                "key": "airline",
+                "label": "承运航空公司",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "flight_number",
+                "label": "航班号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "ticket_status",
+                "label": "客票状态",
+                "type": "string",
+                "is_system": true
+            }
+        ]
+    },
+    "train": {
+        "label": "铁路",
+        "icon": "Van",
+        "table": "railway_records",
+        "entityExtraction": {
+            "primary": {
+                "entityType": "person",
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "required": [
+                    "id_card"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "name",
+                "label": "乘客姓名",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "姓名",
+                    "旅客姓名",
+                    "乘客"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "身份证号",
+                    "身份证",
+                    "证件号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "train_number",
+                "label": "车次",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "车号",
+                    "班次"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "departure_station",
+                "label": "出发站",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "发站",
+                    "起始站"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "arrival_station",
+                "label": "到达站",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "到站"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "departure_time",
+                "label": "发车时间",
+                "type": "datetime",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "发车日期"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "seat_number",
+                "label": "座位号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "carriage_number",
+                "label": "车厢号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "ticket_number",
+                "label": "票号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "seat_type",
+                "label": "席别",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "ticket_agent",
+                "label": "售票代理",
+                "type": "string",
+                "is_system": true
+            }
+        ]
+    },
+    "company": {
+        "label": "工商企业",
+        "icon": "OfficeBuilding",
+        "table": "business_entities",
+        "entityExtraction": {
+            "primary": {
+                "entityType": "company",
+                "name": [
+                    "enterprise_name"
+                ],
+                "id_card": [
+                    "credit_code"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "required": [
+                    "enterprise_name"
+                ]
+            },
+            "secondary": {
+                "entityType": "person",
+                "name": [
+                    "legal_rep"
+                ],
+                "required": [
+                    "legal_rep"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "enterprise_name",
+                "label": "企业名称",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "公司名称",
+                    "企业（机构）名称"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "credit_code",
+                "label": "统一社会信用代码",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "is_system": true
+            },
+            {
+                "key": "legal_rep",
+                "label": "法定代表人",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "身份证号",
+                    "身份证",
+                    "证件号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "registered_capital",
+                "label": "注册资本",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "establishment_date",
+                "label": "成立日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "address",
+                "label": "注册地址",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "business_scope",
+                "label": "经营范围",
+                "type": "text",
+                "is_system": true
+            },
+            {
+                "key": "status",
+                "label": "经营状态",
+                "type": "string",
+                "is_system": true
+            }
+        ]
+    },
+    "driver": {
+        "label": "全国驾驶人",
+        "icon": "UserFilled",
+        "table": "drivers",
+        "entityExtraction": {
+            "primary": {
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "driver_license": [
+                    "file_number",
+                    "license_type",
+                    "issue_date"
+                ],
+                "required": [
+                    "id_card"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "name",
+                "label": "姓名",
+                "type": "string",
+                "required": true,
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "aliases": [
+                    "身份证号",
+                    "身份证",
+                    "证件号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "gender",
+                "label": "性别",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "birth_date",
+                "label": "出生日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "license_type",
+                "label": "准驾车型",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "file_number",
+                "label": "档案编号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "issue_date",
+                "label": "初次领证日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "valid_start_date",
+                "label": "有效期起",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "valid_end_date",
+                "label": "有效期止",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "license_status",
+                "label": "驾驶证状态",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "points",
+                "label": "累积记分",
+                "type": "integer",
+                "is_system": true
+            },
+            {
+                "key": "contact_address",
+                "label": "联系住所详址",
+                "type": "string",
+                "is_system": true
+            }
+        ]
+    },
+    "vehicle": {
+        "label": "全国机动车",
+        "icon": "Van",
+        "table": "vehicles",
+        "entityExtraction": {
+            "primary": {
+                "entityType": "person",
+                "name": [
+                    "owner"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "vehicles": [
+                    "plate_number"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "addresses": [
+                    "address"
+                ],
+                "required": [
+                    "name"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "plate_number",
+                "label": "号牌号码",
+                "type": "string",
+                "required": true,
+                "is_system": true
+            },
+            {
+                "key": "plate_type",
+                "label": "号牌种类",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "owner",
+                "label": "机动车所有人",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "brand",
+                "label": "中文品牌",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "vin",
+                "label": "车辆识别代号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "engine_number",
+                "label": "机动车发动机号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "vehicle_type",
+                "label": "车辆类型",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "color",
+                "label": "车身颜色",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "register_date",
+                "label": "初次登记日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "status",
+                "label": "机动车状态",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "address",
+                "label": "住所地址",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": false,
+                "unique": false,
+                "primary": false,
+                "aliases": [
+                    "身份证",
+                    "身份证号",
+                    "证件号"
+                ],
+                "is_system": true
+            }
+        ]
+    },
+    "violation": {
+        "label": "机动车违章",
+        "icon": "Warning",
+        "table": "vehicle_violations",
+        "fields": [
+            {
+                "key": "plate_number",
+                "label": "号牌号码",
+                "type": "string",
+                "required": true,
+                "aliases": [
+                    "车牌号",
+                    "号牌"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "violation_time",
+                "label": "违法时间",
+                "type": "datetime",
+                "required": true,
+                "aliases": [
+                    "违法日期",
+                    "发生时间"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "violation_address",
+                "label": "违法地址",
+                "type": "string",
+                "aliases": [
+                    "违法地点",
+                    "地点"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "behavior",
+                "label": "违法行为",
+                "type": "string",
+                "aliases": [
+                    "违法内容"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "penalty_points",
+                "label": "记分",
+                "type": "integer",
+                "aliases": [
+                    "扣分",
+                    "违章记分"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "party_name",
+                "label": "当事人",
+                "type": "string",
+                "aliases": [
+                    "姓名",
+                    "车主"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "license_number",
+                "label": "驾驶证号",
+                "type": "string",
+                "aliases": [
+                    "驾驶证"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "processing_office",
+                "label": "处理机关",
+                "type": "string",
+                "aliases": [
+                    "采集机关",
+                    "执勤部门"
+                ],
+                "is_system": true
+            }
+        ],
+        "entityExtraction": {
+            "primary": {
+                "name": [
+                    "party_name"
+                ],
+                "id_card": [
+                    "license_number"
+                ],
+                "phones": [
+                    "phone"
+                ],
+                "vehicles": [
+                    "plate_number"
+                ],
+                "required": [
+                    "party_name"
+                ]
+            }
+        }
+    },
+    "entry_exit": {
+        "label": "出入境证件",
+        "icon": "Plane",
+        "table": "entry_exit_records",
+        "entityExtraction": {
+            "primary": {
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "passports": [
+                    "doc_number"
+                ],
+                "names": [
+                    "name"
+                ],
+                "required": [
+                    "doc_number"
+                ]
+            }
+        },
+        "fields": [
+            {
+                "key": "name",
+                "label": "姓名",
+                "type": "string",
+                "required": true,
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "身份证号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "doc_type",
+                "label": "证件种类",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "doc_number",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "is_system": true
+            },
+            {
+                "key": "issue_date",
+                "label": "签发日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "expiry_date",
+                "label": "截止日期",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "issue_authority",
+                "label": "签发机关",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "destination",
+                "label": "前往地国家/地区",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "household_address",
+                "label": "户口所在地",
+                "type": "string",
+                "is_system": true
+            }
+        ]
+    },
+    "real_estate": {
+        "label": "不动产登记",
+        "icon": "OfficeBuilding",
+        "table": "real_estate_records",
+        "fields": [
+            {
+                "key": "name",
+                "label": "权利人姓名",
+                "type": "string",
+                "required": true,
+                "aliases": [
+                    "名称",
+                    "姓名",
+                    "权利人"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "id_type",
+                "label": "证件类型",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "id_card",
+                "label": "证件号码",
+                "type": "string",
+                "required": true,
+                "aliases": [
+                    "身份证",
+                    "身份证号",
+                    "证件号"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "phone",
+                "label": "联系电话",
+                "type": "string",
+                "aliases": [
+                    "电话",
+                    "手机",
+                    "手机号",
+                    "联系方式"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "unit_number",
+                "label": "不动产单元号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "address",
+                "label": "房地坐落",
+                "type": "string",
+                "aliases": [
+                    "坐落"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "area",
+                "label": "建筑面积(㎡)",
+                "type": "decimal",
+                "aliases": [
+                    "建筑面积"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "usage_type",
+                "label": "规划用途",
+                "type": "string",
+                "aliases": [
+                    "用途"
+                ],
+                "is_system": true
+            },
+            {
+                "key": "property_nature",
+                "label": "房屋性质",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "completion_date",
+                "label": "竣工时间",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "land_use_start",
+                "label": "土地使用起始时间",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "land_use_end",
+                "label": "土地使用结束时间",
+                "type": "date",
+                "is_system": true
+            },
+            {
+                "key": "certificate_number",
+                "label": "不动产权证号",
+                "type": "string",
+                "is_system": true
+            },
+            {
+                "key": "registration_authority",
+                "label": "登记机构",
+                "type": "string",
+                "is_system": true
+            }
+        ],
+        "entityExtraction": {
+            "primary": {
+                "name": [
+                    "name"
+                ],
+                "id_card": [
+                    "id_card"
+                ],
+                "properties": [
+                    "address"
+                ],
+                "required": [
+                    "id_card"
+                ],
+                "entityType": "person",
+                "addresses": [
+                    "address"
+                ]
+            }
+        }
+    }
+}

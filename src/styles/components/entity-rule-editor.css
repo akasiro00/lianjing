@@ -1,0 +1,110 @@
+.entity-rule-editor {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.entity-rule-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.entity-rule-editor__main-title {
+  margin-right: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.entity-rule-editor__sub-title {
+  color: #909399;
+  font-size: 12px;
+}
+
+.entity-rule-editor__rules {
+  flex: 1;
+  min-height: 200px;
+  overflow-y: auto;
+}
+
+.entity-rule-header {
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+
+.entity-rule-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.entity-rule-tag {
+  margin-left: 10px;
+}
+
+.entity-rule-actions {
+  margin-right: 10px;
+  margin-left: auto;
+}
+
+.entity-rule-form {
+  padding: 10px;
+}
+
+.entity-rule-full-width {
+  width: 100%;
+}
+
+.entity-mapping-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.entity-mapping-row {
+  display: flex;
+  align-items: center;
+}
+
+.entity-field-label {
+  width: 180px;
+  color: #606266;
+  font-size: 13px;
+}
+
+.entity-field-key {
+  color: #909399;
+  font-size: 12px;
+}
+
+.entity-field-source {
+  flex: 1;
+}
+
+.entity-extra-mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entity-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.entity-extra-key-input {
+  width: 150px;
+}
+
+.entity-extra-source-select {
+  flex: 1;
+}
+
+.entity-mapping-arrow {
+  color: #909399;
+}

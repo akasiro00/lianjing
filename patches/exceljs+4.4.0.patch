@@ -1,0 +1,199 @@
+diff --git a/node_modules/exceljs/lib/stream/xlsx/workbook-reader.js b/node_modules/exceljs/lib/stream/xlsx/workbook-reader.js
+index 0d3afd6..1f71755 100644
+--- a/node_modules/exceljs/lib/stream/xlsx/workbook-reader.js
++++ b/node_modules/exceljs/lib/stream/xlsx/workbook-reader.js
+@@ -1,6 +1,6 @@
+ const fs = require('fs');
+-const {EventEmitter} = require('events');
+-const {PassThrough, Readable} = require('readable-stream');
++const { EventEmitter } = require('events');
++const { PassThrough, Readable } = require('readable-stream');
+ const nodeStream = require('stream');
+ const unzip = require('unzipper');
+ const tmp = require('tmp');
+@@ -47,7 +47,7 @@ class WorkbookReader extends EventEmitter {
+ 
+   async read(input, options) {
+     try {
+-      for await (const {eventType, value} of this.parse(input, options)) {
++      for await (const { eventType, value } of this.parse(input, options)) {
+         switch (eventType) {
+           case 'shared-strings':
+             this.emit(eventType, value);
+@@ -69,7 +69,7 @@ class WorkbookReader extends EventEmitter {
+   }
+ 
+   async *[Symbol.asyncIterator]() {
+-    for await (const {eventType, value} of this.parse()) {
++    for await (const { eventType, value } of this.parse()) {
+       if (eventType === 'worksheet') {
+         yield value;
+       }
+@@ -79,7 +79,7 @@ class WorkbookReader extends EventEmitter {
+   async *parse(input, options) {
+     if (options) this.options = options;
+     const stream = (this.stream = this._getStream(input || this.input));
+-    const zip = unzip.Parse({forceStream: true});
++    const zip = unzip.Parse({ forceStream: true });
+     stream.pipe(zip);
+ 
+     // worksheets, deferred for parsing after shared strings reading
+@@ -116,7 +116,7 @@ class WorkbookReader extends EventEmitter {
+                   if (err) {
+                     return reject(err);
+                   }
+-                  waitingWorkSheets.push({sheetNo, path, tempFileCleanupCallback});
++                  waitingWorkSheets.push({ sheetNo, path, tempFileCleanupCallback });
+ 
+                   const tempStream = fs.createWriteStream(path);
+                   tempStream.on('error', reject);
+@@ -137,7 +137,7 @@ class WorkbookReader extends EventEmitter {
+       entry.autodrain();
+     }
+ 
+-    for (const {sheetNo, path, tempFileCleanupCallback} of waitingWorkSheets) {
++    for (const { sheetNo, path, tempFileCleanupCallback } of waitingWorkSheets) {
+       let fileStream = fs.createReadStream(path);
+       // TODO: Remove once node v8 is deprecated
+       // Detect and upgrade old fileStreams
+@@ -161,7 +161,7 @@ class WorkbookReader extends EventEmitter {
+   }
+ 
+   async _parseWorkbook(entry) {
+-    this._emitEntry({type: 'workbook'});
++    this._emitEntry({ type: 'workbook' });
+ 
+     const workbook = new WorkbookXform();
+     await workbook.parseStream(iterateStream(entry));
+@@ -171,7 +171,7 @@ class WorkbookReader extends EventEmitter {
+   }
+ 
+   async *_parseSharedStrings(entry) {
+-    this._emitEntry({type: 'shared-strings'});
++    this._emitEntry({ type: 'shared-strings' });
+     switch (this.options.sharedStrings) {
+       case 'cache':
+         this.sharedStrings = [];
+@@ -186,8 +186,12 @@ class WorkbookReader extends EventEmitter {
+     let richText = [];
+     let index = 0;
+     let font = null;
++
++    // Fix: Chinese UTF-8 multi-byte characters garbled (Issue #2063, PR #2084)
++    entry.setEncoding('utf-8');
++
+     for await (const events of parseSax(iterateStream(entry))) {
+-      for (const {eventType, value} of events) {
++      for (const { eventType, value } of events) {
+         if (eventType === 'opentag') {
+           const node = value;
+           switch (node.name) {
+@@ -267,9 +271,9 @@ class WorkbookReader extends EventEmitter {
+               break;
+             case 'si':
+               if (this.options.sharedStrings === 'cache') {
+-                this.sharedStrings.push(richText.length ? {richText} : text);
++                this.sharedStrings.push(richText.length ? { richText } : text);
+               } else if (this.options.sharedStrings === 'emit') {
+-                yield {index: index++, text: richText.length ? {richText} : text};
++                yield { index: index++, text: richText.length ? { richText } : text };
+               }
+ 
+               richText = [];
+@@ -283,7 +287,7 @@ class WorkbookReader extends EventEmitter {
+   }
+ 
+   async _parseStyles(entry) {
+-    this._emitEntry({type: 'styles'});
++    this._emitEntry({ type: 'styles' });
+     if (this.options.styles === 'cache') {
+       this.styles = new StyleManager();
+       await this.styles.parseStream(iterateStream(entry));
+@@ -291,7 +295,7 @@ class WorkbookReader extends EventEmitter {
+   }
+ 
+   *_parseWorksheet(iterator, sheetNo) {
+-    this._emitEntry({type: 'worksheet', id: sheetNo});
++    this._emitEntry({ type: 'worksheet', id: sheetNo });
+     const worksheetReader = new WorksheetReader({
+       workbook: this,
+       id: sheetNo,
+@@ -307,12 +311,12 @@ class WorkbookReader extends EventEmitter {
+       worksheetReader.state = matchingSheet.state;
+     }
+     if (this.options.worksheets === 'emit') {
+-      yield {eventType: 'worksheet', value: worksheetReader};
++      yield { eventType: 'worksheet', value: worksheetReader };
+     }
+   }
+ 
+   *_parseHyperlinks(iterator, sheetNo) {
+-    this._emitEntry({type: 'hyperlinks', id: sheetNo});
++    this._emitEntry({ type: 'hyperlinks', id: sheetNo });
+     const hyperlinksReader = new HyperlinkReader({
+       workbook: this,
+       id: sheetNo,
+@@ -320,7 +324,7 @@ class WorkbookReader extends EventEmitter {
+       options: this.options,
+     });
+     if (this.options.hyperlinks === 'emit') {
+-      yield {eventType: 'hyperlinks', value: hyperlinksReader};
++      yield { eventType: 'hyperlinks', value: hyperlinksReader };
+     }
+   }
+ }
+diff --git a/node_modules/exceljs/lib/utils/parse-sax.js b/node_modules/exceljs/lib/utils/parse-sax.js
+index 14c682a..25c7542 100644
+--- a/node_modules/exceljs/lib/utils/parse-sax.js
++++ b/node_modules/exceljs/lib/utils/parse-sax.js
+@@ -1,6 +1,6 @@
+-const {SaxesParser} = require('saxes');
+-const {PassThrough} = require('readable-stream');
+-const {bufferToString} = require('./browser-buffer-decode');
++const { SaxesParser } = require('saxes');
++const { PassThrough } = require('readable-stream');
++const { StringDecoder } = require('string_decoder');
+ 
+ module.exports = async function* (iterable) {
+   // TODO: Remove once node v8 is deprecated
+@@ -14,11 +14,20 @@ module.exports = async function* (iterable) {
+     error = err;
+   });
+   let events = [];
+-  saxesParser.on('opentag', value => events.push({eventType: 'opentag', value}));
+-  saxesParser.on('text', value => events.push({eventType: 'text', value}));
+-  saxesParser.on('closetag', value => events.push({eventType: 'closetag', value}));
++  saxesParser.on('opentag', value => events.push({ eventType: 'opentag', value }));
++  saxesParser.on('text', value => events.push({ eventType: 'text', value }));
++  saxesParser.on('closetag', value => events.push({ eventType: 'closetag', value }));
++
++  // Fix: Use StringDecoder for proper streaming UTF-8 decoding.
++  // TextDecoder.decode() with stream:false (the default used by bufferToString)
++  // replaces incomplete multi-byte sequences at chunk boundaries with U+FFFD,
++  // corrupting Chinese characters. StringDecoder retains incomplete bytes
++  // across write() calls and flushes them correctly. (ExcelJS Issue #2063)
++  const decoder = new StringDecoder('utf8');
++
+   for await (const chunk of iterable) {
+-    saxesParser.write(bufferToString(chunk));
++    const str = typeof chunk === 'string' ? chunk : decoder.write(chunk);
++    saxesParser.write(str);
+     // saxesParser.write and saxesParser.on() are synchronous,
+     // so we can only reach the below line once all events have been emitted
+     if (error) throw error;
+@@ -27,4 +36,15 @@ module.exports = async function* (iterable) {
+     yield events;
+     events = [];
+   }
++
++  // Flush any remaining bytes in the decoder
++  const remaining = decoder.end();
++  if (remaining) {
++    saxesParser.write(remaining);
++    if (error) throw error;
++    if (events.length > 0) {
++      yield events;
++      events = [];
++    }
++  }
+ };

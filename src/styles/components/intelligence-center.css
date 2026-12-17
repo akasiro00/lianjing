@@ -1,0 +1,389 @@
+/* Intelligence center container and extracted panel components. */
+.intelligence-center {
+  display: flex;
+  height: 100%;
+  background-color: #f0f2f5;
+  overflow: hidden;
+}
+
+.intelligence-center .intelligence-sidebar {
+  height: 100%;
+}
+
+.intelligence-center .main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.intelligence-center .graph-area {
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+.intelligence-tools-section {
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: #fcfcfc;
+}
+
+.intelligence-tools-section::-webkit-scrollbar,
+.intelligence-entity-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.intelligence-tools-section::-webkit-scrollbar-thumb,
+.intelligence-entity-list::-webkit-scrollbar-thumb {
+  background: #e4e7ed;
+  border-radius: 3px;
+}
+
+.intelligence-tools-section::-webkit-scrollbar-thumb:hover,
+.intelligence-entity-list::-webkit-scrollbar-thumb:hover {
+  background: #c0c4cc;
+}
+
+.intelligence-tools-section::-webkit-scrollbar-track,
+.intelligence-entity-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.intelligence-tool-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  background-color: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-align: left;
+  font: inherit;
+}
+
+.intelligence-tool-card:hover {
+  border-color: #c6e2ff;
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.intelligence-tool-icon {
+  font-size: 24px;
+  margin-right: 15px;
+  padding: 8px;
+  background-color: #f0f9eb;
+  border-radius: 8px;
+  line-height: 1;
+}
+
+.intelligence-tool-card:nth-child(1) .intelligence-tool-icon {
+  background-color: #ecf5ff;
+}
+
+.intelligence-tool-card:nth-child(2) .intelligence-tool-icon {
+  background-color: #fdf6ec;
+}
+
+.intelligence-tool-card:nth-child(3) .intelligence-tool-icon {
+  background-color: #f0f9eb;
+}
+
+.intelligence-tool-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.intelligence-tool-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.intelligence-tool-desc {
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.4;
+}
+
+.intelligence-objects-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background-color: #fff;
+}
+
+.intelligence-search-area {
+  padding: 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.intelligence-build-profile-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.intelligence-batch-bar {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.intelligence-batch-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #606266;
+}
+
+.intelligence-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intelligence-action-icon {
+  margin-right: 4px;
+}
+
+.intelligence-progress {
+  margin-top: 10px;
+}
+
+.intelligence-progress-message {
+  font-size: 12px;
+  color: #666;
+  margin-top: 5px;
+  text-align: center;
+}
+
+.intelligence-entity-list-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.intelligence-entity-list {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding-top: 10px;
+  padding-bottom: 20px;
+}
+
+.intelligence-entity-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.intelligence-entity-item:hover {
+  background-color: #f5f7fa;
+}
+
+.intelligence-entity-item.active {
+  background-color: #ecf5ff;
+  border-right: 3px solid #409eff;
+}
+
+.intelligence-entity-checkbox {
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.intelligence-entity-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.intelligence-entity-avatar.is-person {
+  background: linear-gradient(135deg, #409eff, #79bbff);
+  box-shadow: 0 2px 6px rgba(64, 158, 255, 0.3);
+}
+
+.intelligence-entity-avatar.is-company {
+  background: linear-gradient(135deg, #e6a23c, #f3d19e);
+  box-shadow: 0 2px 6px rgba(230, 162, 60, 0.3);
+}
+
+.intelligence-entity-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.intelligence-entity-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.intelligence-entity-item.active .intelligence-entity-name {
+  color: #409eff;
+}
+
+.intelligence-entity-meta {
+  display: flex;
+  align-items: center;
+}
+
+.intelligence-entity-type-label {
+  font-size: 12px;
+  color: #909399;
+  background-color: #f4f4f5;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.intelligence-report-panel {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 350px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  z-index: 100;
+  border: 1px solid #ebeef5;
+}
+
+.intelligence-report-panel.collapsed {
+  height: 48px;
+  width: 200px;
+}
+
+.intelligence-report-header {
+  height: 48px;
+  padding: 0 16px;
+  background-color: #f5f7fa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.intelligence-report-header:hover {
+  background-color: #eff2f6;
+}
+
+.intelligence-report-title {
+  font-weight: 600;
+  color: #303133;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.intelligence-report-content {
+  padding: 16px;
+  background-color: white;
+}
+
+.intelligence-report-empty {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.intelligence-report-text-wrapper {
+  position: relative;
+}
+
+.intelligence-report-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed #ebeef5;
+  padding-bottom: 5px;
+}
+
+.intelligence-report-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #606266;
+  white-space: pre-wrap;
+}
+
+.intelligence-drawer-header {
+  margin-bottom: 24px;
+}
+
+.intelligence-drawer-header-left {
+  display: flex;
+  gap: 20px;
+}
+
+.intelligence-drawer-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+
+.intelligence-id-text {
+  color: #909399;
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.intelligence-profile-photo {
+  flex-shrink: 0;
+  border: 1px solid #ebedf0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+.intelligence-profile-photo-image {
+  width: 100px;
+  height: 120px;
+  border-radius: 4px;
+}
+
+.intelligence-image-slot {
+  width: 100px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #909399;
+  background: #f5f7fa;
+}
+
+.intelligence-inline-tag {
+  margin-right: 5px;
+  margin-bottom: 2px;
+}
+
+.intelligence-asset-tag {
+  margin-bottom: 2px;
+}

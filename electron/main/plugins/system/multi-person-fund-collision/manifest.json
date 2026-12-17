@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "multi_person_fund_collision",
+  "name": "多人资金碰撞分析",
+  "description": "按同天地点、同柜台、同天同金额等维度识别多人之间的资金碰撞线索。",
+  "category": "analysis-center",
+  "icon": "Connection",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows",
+      "exportDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "mode",
+      "label": "碰撞类型",
+      "type": "select",
+      "default": "all",
+      "options": [
+        {
+          "label": "全部",
+          "value": "all"
+        },
+        {
+          "label": "同天地点",
+          "value": "same_day_location"
+        },
+        {
+          "label": "同柜台",
+          "value": "same_counter"
+        },
+        {
+          "label": "同天同金额",
+          "value": "same_day_amount"
+        }
+      ]
+    },
+    {
+      "key": "minPeople",
+      "label": "最少对象",
+      "type": "number",
+      "default": 2,
+      "min": 2,
+      "step": 1
+    },
+    {
+      "key": "minAmount",
+      "label": "最小金额",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "step": 100
+    },
+    {
+      "key": "amountTolerance",
+      "label": "金额容差",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "step": 100
+    },
+    {
+      "key": "startDate",
+      "label": "开始日期",
+      "type": "date",
+      "default": ""
+    },
+    {
+      "key": "endDate",
+      "label": "结束日期",
+      "type": "date",
+      "default": ""
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "甲",
+            "card_number": "TEST-CARD-A",
+            "amount": 1000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "交易对手",
+            "trading_outlet": "同一网点"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "乙",
+            "card_number": "TEST-CARD-B",
+            "amount": 1000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "交易对手",
+            "trading_outlet": "同一网点"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 120,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Connection",
+    "order": 120,
+    "resultView": {
+      "type": "builtin",
+      "name": "MultiPersonFundCollisionResult",
+      "entry": "result.vue"
+    }
+  }
+}

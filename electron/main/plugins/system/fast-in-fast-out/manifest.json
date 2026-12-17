@@ -1,0 +1,209 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "com.sjfx.system.fast-pass",
+  "name": "快进快出分析",
+  "description": "检测资金短时间内流入后迅速流出的异常模式（过桥/洗钱特征）。",
+  "category": "money",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows"
+    ]
+  },
+  "params": [
+    {
+      "key": "timeWindowHours",
+      "label": "时间窗口 (小时)",
+      "type": "number",
+      "required": true,
+      "default": 24
+    },
+    {
+      "key": "minAmount",
+      "label": "最小金额 (元)",
+      "type": "number",
+      "required": true,
+      "default": 10000
+    },
+    {
+      "key": "matchRatio",
+      "label": "进出匹配率 (0.8-1.0)",
+      "description": "流出金额占流入金额的比例，如 0.9 表示流出至少 90%",
+      "type": "number",
+      "required": true,
+      "default": 0.9
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "generic",
+    "dataset": "results",
+    "columns": [
+      {
+        "key": "card_number",
+        "label": "卡号/账号",
+        "format": "text"
+      },
+      {
+        "key": "account_name",
+        "label": "户名",
+        "format": "text"
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "format": "date"
+      },
+      {
+        "key": "total_in",
+        "label": "流入金额",
+        "format": "currency"
+      },
+      {
+        "key": "total_out",
+        "label": "流出金额",
+        "format": "currency"
+      },
+      {
+        "key": "ratio",
+        "label": "流出比例",
+        "format": "number"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10000,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "交易对手"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 9500,
+            "debit_credit_flag": "debit",
+            "transaction_type": "转账",
+            "opponent_name": "交易对手"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,478 @@
+/* Analysis result panels and dedicated analysis views. */
+.analysis-container .result-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+.analysis-container .bank-data-view,
+.analysis-container .analysis-result-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.analysis-container .analysis-result-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-card);
+}
+
+.analysis-container .generic-plugin-view,
+.analysis-container .short-time-view,
+.analysis-container .account-appear-view,
+.analysis-container .pending-statement-view,
+.analysis-container .common-feature-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+}
+
+.analysis-container .plugin-result-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+}
+
+.analysis-container .plugin-result-toolbar {
+  min-height: 56px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.analysis-container .plugin-result-title {
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.analysis-container .plugin-result-title small {
+  max-width: 520px;
+  overflow: hidden;
+  color: #7a8794;
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysis-container .plugin-result-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analysis-container .plugin-result-number-input {
+  width: 130px;
+}
+
+.analysis-container .plugin-result-date-input,
+.analysis-container .plugin-result-select {
+  width: 150px;
+}
+
+.analysis-container .plugin-result-text-input {
+  width: 180px;
+}
+
+.analysis-container .plugin-result-header-stats {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.analysis-container .header-stat-item {
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  background: #fbfdff;
+  border: 1px solid #dfe7ef;
+  border-radius: 6px;
+}
+
+.analysis-container .header-stat-item em {
+  color: #64748b;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.analysis-container .header-stat-item strong {
+  color: var(--color-text-primary);
+  font-size: 14px;
+}
+
+.analysis-container .header-stat-item small {
+  color: #7a8794;
+  font-size: 12px;
+}
+
+.analysis-container .plugin-result-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.analysis-container .generic-plugin-toolbar,
+.analysis-container .analysis-panel-toolbar {
+  min-height: 56px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.analysis-container .generic-plugin-title,
+.analysis-container .analysis-panel-title {
+  flex: 0 0 auto;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.analysis-container .generic-plugin-controls,
+.analysis-container .analysis-panel-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analysis-container .control-label {
+  color: #606f7b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.analysis-container .analysis-control-w-100 {
+  width: 100px;
+}
+
+.analysis-container .analysis-control-w-110 {
+  width: 110px;
+}
+
+.analysis-container .analysis-control-w-120 {
+  width: 120px;
+}
+
+.analysis-container .analysis-control-w-130 {
+  width: 130px;
+}
+
+.analysis-container .analysis-control-w-140 {
+  width: 140px;
+}
+
+.analysis-container .analysis-control-w-150 {
+  width: 150px;
+}
+
+.analysis-container .analysis-control-w-160 {
+  width: 160px;
+}
+
+.analysis-container .analysis-control-w-170 {
+  width: 170px;
+}
+
+.analysis-container .analysis-control-w-220 {
+  width: 220px;
+}
+
+.analysis-container .generic-plugin-summary {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid #edf0f3;
+  color: #5f6f7d;
+  font-size: 12px;
+  line-height: 1.5;
+  background: #f8fafc;
+}
+
+.analysis-container .generic-plugin-table,
+.analysis-container .short-time-table,
+.analysis-container .account-appear-table,
+.analysis-container .pending-statement-table,
+.analysis-container .common-feature-table {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+}
+
+.analysis-container .pending-statement-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.analysis-container .pending-statement-table > .el-table {
+  flex: 1;
+  min-height: 0;
+}
+
+.analysis-container .inline-table-pagination {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+
+.analysis-container .relation-cell-main {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.analysis-container .relation-cell-sub {
+  margin-top: 2px;
+  color: #73808c;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.analysis-container .mutual-transaction-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+}
+
+.analysis-container .mutual-matrix-shell {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+}
+
+.analysis-container .mutual-matrix {
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #303844;
+  font-size: 13px;
+}
+
+.analysis-container .mutual-matrix th,
+.analysis-container .mutual-matrix td {
+  border: 1px solid #d7dce2;
+}
+
+.analysis-container .mutual-corner {
+  position: relative;
+  width: 170px;
+  height: 78px;
+  min-width: 170px;
+  background:
+    linear-gradient(to top right, transparent 49.5%, #aeb7c2 50%, transparent 50.5%),
+    var(--surface-muted);
+  vertical-align: top;
+}
+
+.analysis-container .corner-target,
+.analysis-container .corner-source {
+  position: absolute;
+  font-weight: 700;
+  color: #202b37;
+}
+
+.analysis-container .corner-target {
+  top: 14px;
+  right: 18px;
+}
+
+.analysis-container .corner-source {
+  left: 10px;
+  bottom: 10px;
+}
+
+.analysis-container .mutual-col-header,
+.analysis-container .mutual-row-header {
+  background: var(--surface-muted);
+  color: #202b37;
+  font-weight: 700;
+  text-align: center;
+}
+
+.analysis-container .mutual-col-header {
+  width: 170px;
+  height: 78px;
+  padding: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysis-container .mutual-row-header {
+  width: 170px;
+  min-width: 170px;
+  padding: 8px;
+}
+
+.analysis-container .mutual-cell {
+  width: 170px;
+  height: 90px;
+  padding: 10px 12px;
+  text-align: center;
+  line-height: 1.65;
+  background: var(--surface-card);
+  vertical-align: middle;
+}
+
+.analysis-container .mutual-cell.empty {
+  color: var(--color-text-placeholder);
+}
+
+.analysis-container .mutual-number {
+  color: #286fb7;
+  font-weight: 600;
+}
+
+.analysis-container .mutual-drilldown {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #286fb7;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.analysis-container .mutual-drilldown:hover {
+  color: #0f5ea8;
+  text-decoration: underline;
+}
+
+.analysis-container .cash-relation-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+}
+
+.analysis-container .cash-relation-table {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+}
+
+.analysis-container .cash-relation-cell-main {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.analysis-container .cash-relation-cell-sub {
+  margin-top: 2px;
+  color: #73808c;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.analysis-container .amount-out {
+  color: #c45656;
+  font-weight: 700;
+}
+
+.analysis-container .amount-in {
+  color: #2f8f5b;
+  font-weight: 700;
+}
+
+.analysis-container .cash-risk-score {
+  color: #b85c00;
+  font-weight: 700;
+}
+
+.analysis-container .result-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.analysis-container .bank-table-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+}
+
+.analysis-container .bank-empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #7b8794;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.analysis-container .progress-dialog-body {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.analysis-container .progress-message {
+  margin-top: 20px;
+  font-weight: 700;
+}
+
+.analysis-container .progress-detail {
+  margin-top: 8px;
+  color: var(--color-text-regular);
+  font-size: 12px;
+}
+
+.analysis-container .progress-actions {
+  margin-top: 20px;
+}
+
+.analysis-container .virtual-data-table .table-toolbar {
+  padding-bottom: 10px;
+  gap: 10px;
+}
+
+.analysis-container .virtual-data-table .left-tools,
+.analysis-container .virtual-data-table .right-tools {
+  gap: 8px;
+}
+
+.analysis-container .virtual-data-table .search-box .el-input {
+  width: 340px !important;
+}
+

@@ -1,0 +1,144 @@
+/**
+ * @file WorkerManager.ts
+ * @description Worker 管理器，负责创建、管理分析 Worker 线程，并调度任务
+ * @author xq
+ * @date 2025-01-16 13:30:00
+ */
+
+import { Worker } from 'worker_threads';
+import path from 'path';
+import { app } from 'electron';
+import { EventEmitter } from 'events';
+import { injectable } from 'inversify';
+import * as logger from '../utils/logger';
+
+export interface WorkerTask {
+    type: string;
+    payload: any;
+    id?: string;
+}
+
+@injectable()
+export class WorkerManager extends EventEmitter {
+    private worker: Worker | null = null;
+    private activeTasks: Map<string, { resolve: Function, reject: Function, onProgress?: Function }> = new Map();
+    private isTerminating: boolean = false;
+
+    constructor() {
+        super();
+        this.initWorker();
+    }
+
+    private initWorker() {
+        if (this.isTerminating) return;
+
+        // 根据环境确定 worker 路径
+        // 因为 WorkerManager.ts 和 analysisWorker.ts 在同一目录 (electron/main/workers)，
+        // 编译后的 JS 文件也会在同一目录。
+        // 所以我们可以直接在 __dirname 中查找 analysisWorker.js。
+
+        const workerPath = path.join(__dirname, 'analysisWorker.js');
+
+        // 检查文件是否存在（可选，便于调试）
+        // 目前我们假设构建过程会将其放置在那里。
+
+        try {
+            this.worker = new Worker(workerPath);
+
+            this.worker.on('message', (message) => {
+                this.handleMessage(message);
+            });
+
+            this.worker.on('error', (err: any) => {
+                logger.error('[WorkerManager] Worker 错误', { error: err.message });
+                // 出错时重启 worker?
+                this.restartWorker();
+            });
+
+            this.worker.on('exit', (code) => {
+                if (code !== 0 && !this.isTerminating) {
+                    logger.warn(`[WorkerManager] Worker 以退出码 ${code} 停止`);
+                    this.restartWorker();
+                }
+            });
+
+            logger.info('[WorkerManager] Worker 初始化完成');
+        } catch (error: any) {
+            logger.error('[WorkerManager] 初始化 worker 失败', { error: error.message });
+        }
+    }
+
+    private restartWorker() {
+        if (this.worker) {
+            this.worker.terminate();
+            this.worker = null;
+        }
+        if (!this.isTerminating) {
+            setTimeout(() => this.initWorker(), 1000);
+        }
+    }
+
+    private handleMessage(message: any) {
+        const { type, taskId, data, error } = message;
+
+        if (taskId && this.activeTasks.has(taskId)) {
+            // 注意：不能在取值前先 delete——PROGRESS 分支还需要该任务记录。
+            // 旧实现先 delete 再 get(taskId)! 会得到 undefined，进度回调路径必然抛 TypeError
+            const { resolve, reject, onProgress } = this.activeTasks.get(taskId)!;
+
+            if (type === 'SUCCESS') {
+                this.activeTasks.delete(taskId);
+                resolve(data);
+            } else if (type === 'ERROR') {
+                this.activeTasks.delete(taskId);
+                reject(new Error(error || '未知 worker 错误'));
+            } else if (type === 'PROGRESS') {
+                // 进度消息不结束任务，任务记录保持不变
+                if (onProgress) {
+                    onProgress(data);
+                } else {
+                    // 派发全局事件供需要订阅的地方使用
+                    this.emit('progress', { taskId, data });
+                }
+            }
+        } else {
+            logger.warn('[WorkerManager] 收到未知任务的消息', { taskId, type });
+        }
+    }
+
+    public async runTask<T>(type: string, payload: any, onProgress?: Function): Promise<T> {
+        if (!this.worker) {
+            throw new Error('Worker 未初始化');
+        }
+
+        const taskId = Math.random().toString(36).substring(7);
+
+        return new Promise<T>((resolve, reject) => {
+            this.activeTasks.set(taskId, { resolve, reject, onProgress });
+
+            this.worker!.postMessage({
+                type,
+                taskId,
+                payload
+            });
+
+            // 超时?
+            setTimeout(() => {
+                if (this.activeTasks.has(taskId)) {
+                    this.activeTasks.delete(taskId);
+                    reject(new Error('Worker 任务超时'));
+                }
+            }, 300000); // 5 分钟超时
+        });
+    }
+
+    public terminate() {
+        this.isTerminating = true;
+        if (this.worker) {
+            this.worker.terminate();
+            this.worker = null;
+        }
+    }
+}
+
+export default WorkerManager;

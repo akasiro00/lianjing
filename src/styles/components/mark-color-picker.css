@@ -1,0 +1,80 @@
+.mark-color-picker {
+  position: fixed;
+  z-index: 9999;
+  min-width: 120px;
+  padding: 8px;
+  user-select: none;
+  background: #ffffff;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.mark-color-picker .picker-title {
+  padding-left: 4px;
+  margin-bottom: 8px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.mark-color-picker .colors-grid {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mark-color-picker .color-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #333333;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  transition: transform 0.1s;
+}
+
+.mark-color-picker .color-item:hover {
+  transform: scale(1.1);
+}
+
+.mark-color-picker .check-icon {
+  color: #333333;
+  font-weight: 700;
+}
+
+.mark-color-picker .picker-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: #ebeef5;
+}
+
+.mark-color-picker .picker-action {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  color: #606266;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.mark-color-picker .picker-action:hover {
+  color: #409eff;
+  background: #f5f7fa;
+}
+
+.mark-color-picker .clear-icon {
+  font-size: 12px;
+}
+
+.picker-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: transparent;
+}

@@ -1,0 +1,160 @@
+.tools-container {
+  display: flex;
+  height: 100%;
+  background: var(--color-bg-body);
+}
+
+.tools-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tool-header {
+  padding: 20px 30px;
+  background: var(--color-bg-container);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tool-header h2 {
+  margin: 0 0 5px;
+  color: var(--color-text-primary);
+}
+
+.tool-desc {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.tool-content {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+.tool-panel {
+  max-width: 800px;
+  padding: 30px;
+  margin: 0 auto;
+  background: var(--color-bg-container);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.tool-input-group {
+  margin-bottom: 20px;
+}
+
+.tool-input-group label,
+.tool-half label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-text-regular);
+  font-weight: 500;
+}
+
+.tool-row {
+  display: flex;
+  gap: 10px;
+}
+
+.tool-panel input[type="text"],
+.tool-panel textarea,
+.tool-hash-row input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-base);
+  font-size: 14px;
+}
+
+.tool-panel input[type="text"] {
+  flex: 1;
+}
+
+.tool-result-box {
+  padding: 10px;
+  margin-top: 10px;
+  color: var(--color-success);
+  background: rgba(0, 180, 42, 0.08);
+  border-radius: var(--border-radius-base);
+  font-family: monospace;
+}
+
+.tool-divider {
+  height: 1px;
+  margin: 30px 0;
+  background: var(--color-border-light);
+}
+
+.tool-hash-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.tool-hash-label {
+  width: 80px;
+  color: var(--color-text-regular);
+  font-weight: 700;
+}
+
+.tool-hash-row input {
+  flex: 1;
+  background: var(--color-bg-hover);
+  font-family: monospace;
+}
+
+.tool-split-view {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.tool-half {
+  flex: 1;
+}
+
+.tool-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tool-btn-primary,
+.tool-btn-secondary,
+.tool-btn-copy {
+  border-radius: var(--border-radius-base);
+  cursor: pointer;
+}
+
+.tool-btn-primary {
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--color-primary);
+  border: none;
+}
+
+.tool-btn-secondary {
+  padding: 8px 16px;
+  color: var(--color-text-regular);
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border);
+}
+
+.tool-btn-copy {
+  padding: 6px 12px;
+  color: var(--color-text-regular);
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border);
+  font-size: 12px;
+}
+
+.tool-btn-copy:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-light);
+}

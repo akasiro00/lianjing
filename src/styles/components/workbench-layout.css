@@ -1,0 +1,207 @@
+.workbench-container {
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  background-color: var(--color-bg-body);
+}
+
+.workbench-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px !important;
+  padding: 0 16px;
+  background: var(--color-bg-header);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 100;
+}
+
+.workbench-header-left,
+.workbench-header-right,
+.workbench-header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.workbench-header-left {
+  gap: 24px;
+}
+
+.workbench-header-right,
+.workbench-header-actions {
+  gap: 12px;
+}
+
+.workbench-logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.workbench-logo-area:hover {
+  opacity: 0.8;
+}
+
+.workbench-logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--el-color-primary);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+.workbench-app-title {
+  color: var(--color-text-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.workbench-case-info {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 2px 10px;
+  font-size: 12px;
+  background: var(--color-bg-body);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.workbench-case-info .label {
+  margin-right: 8px;
+  color: var(--color-text-secondary);
+}
+
+.workbench-case-switch-button {
+  margin-left: 10px;
+}
+
+.workbench-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 200px;
+  height: 32px;
+  padding: 0 12px;
+  color: var(--color-text-regular);
+  font-size: 13px;
+  background: var(--color-bg-body);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.workbench-search-trigger:hover {
+  background: #f1f5f9;
+  border-color: var(--color-border);
+}
+
+.workbench-nav-menu {
+  margin-right: 12px;
+  background: transparent;
+  border-bottom: none !important;
+}
+
+.workbench-header .el-menu--horizontal > .el-menu-item,
+.workbench-header .el-menu--horizontal > .el-sub-menu .el-sub-menu__title {
+  height: 40px;
+  padding: 0 10px !important;
+  margin: 0 2px;
+  color: var(--color-text-regular);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 40px;
+  border-bottom: none;
+  border-radius: 4px;
+}
+
+.workbench-header .el-menu--horizontal > .el-menu-item.is-active,
+.workbench-header .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title {
+  color: var(--el-color-primary) !important;
+  font-weight: 600;
+  background: var(--el-color-primary-light-9) !important;
+  border-bottom: none !important;
+}
+
+.workbench-layout-wrapper {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.workbench-main {
+  display: flex;
+  padding: 0 !important;
+  overflow: hidden !important;
+  flex-direction: column;
+}
+
+.main-tabs {
+  display: flex;
+  height: 100%;
+  flex: 1;
+  flex-direction: column;
+}
+
+.workbench-container .main-tabs > .el-tabs__header {
+  padding: 3px 10px 0;
+  margin: 0 !important;
+  background: var(--color-bg-body);
+  border-bottom: 1px solid var(--color-border) !important;
+}
+
+.workbench-container .main-tabs > .el-tabs__header .el-tabs__nav {
+  border: none !important;
+}
+
+.workbench-container .main-tabs > .el-tabs__header .el-tabs__item {
+  height: 28px;
+  padding: 0 12px !important;
+  margin-right: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 28px;
+  background: transparent;
+  border: 1px solid transparent !important;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.2s;
+}
+
+.workbench-container .main-tabs > .el-tabs__header .el-tabs__item.is-active {
+  color: var(--el-color-primary);
+  font-weight: 600;
+  background: var(--color-bg-container);
+  border-color: var(--color-border) var(--color-border) transparent !important;
+  box-shadow: none;
+}
+
+.workbench-container .main-tabs > .el-tabs__header .el-tabs__item:hover:not(.is-active) {
+  color: var(--color-text-primary);
+  background: var(--surface-hover);
+}
+
+.workbench-container .main-tabs > .el-tabs__content {
+  flex: 1;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-bg-container);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.workbench-container .main-tabs > .el-tabs__content > .el-tab-pane {
+  height: 100%;
+}
+
+.ai-sidebar {
+  width: 350px;
+  border-left: 1px solid #dcdfe6;
+}

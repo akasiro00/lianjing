@@ -1,0 +1,40 @@
+.storage-settings {
+  max-width: 800px;
+  padding: 20px;
+}
+
+.storage-settings-card {
+  box-shadow: var(--shadow-md);
+}
+
+.storage-settings-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.storage-settings-form {
+  margin-top: 20px;
+}
+
+.storage-section-title {
+  margin: 0 0 4px;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.storage-warning-section {
+  margin-top: 20px;
+}
+
+.storage-warning-section ul {
+  padding-left: 20px;
+  margin: 10px 0 0;
+}
+
+.storage-warning-section li {
+  margin: 5px 0;
+}

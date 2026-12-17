@@ -1,0 +1,1266 @@
+{
+  "schemaVersion": "analysis-plugin/v1",
+  "packageVersion": "1.0.0",
+  "id": "pending_statement",
+  "name": "待调单分析",
+  "description": "分析现有流水中高频或大额但缺少对手方账单的交易对象，辅助延伸调单。",
+  "category": "analysis-center",
+  "icon": "Document",
+  "tags": [],
+  "scope": {
+    "subjectTypes": [
+      "person",
+      "company",
+      "bankCard",
+      "other"
+    ],
+    "allowGlobal": false,
+    "minSelections": 1,
+    "maxSelections": 500
+  },
+  "capabilities": {
+    "data": {
+      "bank": {
+        "requiredFields": [
+          "id"
+        ],
+        "optionalFields": [
+          "account_name",
+          "account",
+          "card_number",
+          "id_card",
+          "phone",
+          "debit_credit_flag",
+          "transaction_type",
+          "transaction_time",
+          "transaction_timestamp",
+          "amount",
+          "balance",
+          "opponent_name",
+          "opponent_card_number",
+          "opponent_account",
+          "opponent_id_card",
+          "opponent_bank",
+          "summary",
+          "remark",
+          "sub_serial_number",
+          "trading_outlet",
+          "subject_code",
+          "teller_code",
+          "subject_name",
+          "branch_name",
+          "sub_account",
+          "serial_number",
+          "merchant",
+          "bank_name",
+          "ip_address",
+          "mac_address",
+          "device_info",
+          "currency",
+          "open_date",
+          "open_org_code",
+          "open_org_name",
+          "account_status",
+          "machine_time",
+          "transaction_code",
+          "ticket_number",
+          "channel",
+          "service_interface",
+          "terminal_number",
+          "event_number"
+        ]
+      }
+    },
+    "resultActions": [
+      "queryDataset",
+      "openTransactionRows",
+      "exportDataset"
+    ]
+  },
+  "params": [
+    {
+      "key": "keywords",
+      "label": "关键词",
+      "description": "多个关键词可用空格、逗号或换行分隔",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "minCount",
+      "label": "交易笔数",
+      "type": "number",
+      "required": true,
+      "default": 100
+    },
+    {
+      "key": "minAmount",
+      "label": "交易金额",
+      "type": "number",
+      "required": false,
+      "default": 0
+    }
+  ],
+  "budget": {
+    "maxDurationMs": 120000,
+    "maxQueries": 10000,
+    "maxRowsRead": 1000000,
+    "maxResultRows": 100000,
+    "maxMemoryMb": 256,
+    "maxTempStorageMb": 256
+  },
+  "result": {
+    "mode": "vue",
+    "entry": "result.vue"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "kind": "empty",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": []
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    },
+    {
+      "id": "match",
+      "kind": "match",
+      "selection": {
+        "subjects": [],
+        "bankCards": [
+          "TEST-CARD"
+        ]
+      },
+      "params": {},
+      "fixtures": {
+        "bank": [
+          {
+            "id": 1,
+            "transaction_time": "2026-01-01 09:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 2,
+            "transaction_time": "2026-01-01 10:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 3,
+            "transaction_time": "2026-01-01 11:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 4,
+            "transaction_time": "2026-01-01 12:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 5,
+            "transaction_time": "2026-01-01 13:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 6,
+            "transaction_time": "2026-01-01 14:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 7,
+            "transaction_time": "2026-01-01 15:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 8,
+            "transaction_time": "2026-01-01 16:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 9,
+            "transaction_time": "2026-01-01 17:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 10,
+            "transaction_time": "2026-01-01 18:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 11,
+            "transaction_time": "2026-01-01 19:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 12,
+            "transaction_time": "2026-01-01 20:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 13,
+            "transaction_time": "2026-01-01 21:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 14,
+            "transaction_time": "2026-01-01 22:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 15,
+            "transaction_time": "2026-01-01 23:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 16,
+            "transaction_time": "2026-01-01 24:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 17,
+            "transaction_time": "2026-01-01 25:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 18,
+            "transaction_time": "2026-01-01 26:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 19,
+            "transaction_time": "2026-01-01 27:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 20,
+            "transaction_time": "2026-01-01 28:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 21,
+            "transaction_time": "2026-01-01 29:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 22,
+            "transaction_time": "2026-01-01 30:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 23,
+            "transaction_time": "2026-01-01 31:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 24,
+            "transaction_time": "2026-01-01 32:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 25,
+            "transaction_time": "2026-01-01 33:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 26,
+            "transaction_time": "2026-01-01 34:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 27,
+            "transaction_time": "2026-01-01 35:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 28,
+            "transaction_time": "2026-01-01 36:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 29,
+            "transaction_time": "2026-01-01 37:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 30,
+            "transaction_time": "2026-01-01 38:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 31,
+            "transaction_time": "2026-01-01 39:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 32,
+            "transaction_time": "2026-01-01 40:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 33,
+            "transaction_time": "2026-01-01 41:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 34,
+            "transaction_time": "2026-01-01 42:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 35,
+            "transaction_time": "2026-01-01 43:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 36,
+            "transaction_time": "2026-01-01 44:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 37,
+            "transaction_time": "2026-01-01 45:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 38,
+            "transaction_time": "2026-01-01 46:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 39,
+            "transaction_time": "2026-01-01 47:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 40,
+            "transaction_time": "2026-01-01 48:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 41,
+            "transaction_time": "2026-01-01 49:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 42,
+            "transaction_time": "2026-01-01 50:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 43,
+            "transaction_time": "2026-01-01 51:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 44,
+            "transaction_time": "2026-01-01 52:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 45,
+            "transaction_time": "2026-01-01 53:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 46,
+            "transaction_time": "2026-01-01 54:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 47,
+            "transaction_time": "2026-01-01 55:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 48,
+            "transaction_time": "2026-01-01 56:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 49,
+            "transaction_time": "2026-01-01 57:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 50,
+            "transaction_time": "2026-01-01 58:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 51,
+            "transaction_time": "2026-01-01 59:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 52,
+            "transaction_time": "2026-01-01 60:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 53,
+            "transaction_time": "2026-01-01 61:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 54,
+            "transaction_time": "2026-01-01 62:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 55,
+            "transaction_time": "2026-01-01 63:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 56,
+            "transaction_time": "2026-01-01 64:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 57,
+            "transaction_time": "2026-01-01 65:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 58,
+            "transaction_time": "2026-01-01 66:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 59,
+            "transaction_time": "2026-01-01 67:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 60,
+            "transaction_time": "2026-01-01 68:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 61,
+            "transaction_time": "2026-01-01 69:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 62,
+            "transaction_time": "2026-01-01 70:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 63,
+            "transaction_time": "2026-01-01 71:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 64,
+            "transaction_time": "2026-01-01 72:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 65,
+            "transaction_time": "2026-01-01 73:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 66,
+            "transaction_time": "2026-01-01 74:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 67,
+            "transaction_time": "2026-01-01 75:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 68,
+            "transaction_time": "2026-01-01 76:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 69,
+            "transaction_time": "2026-01-01 77:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 70,
+            "transaction_time": "2026-01-01 78:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 71,
+            "transaction_time": "2026-01-01 79:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 72,
+            "transaction_time": "2026-01-01 80:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 73,
+            "transaction_time": "2026-01-01 81:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 74,
+            "transaction_time": "2026-01-01 82:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 75,
+            "transaction_time": "2026-01-01 83:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 76,
+            "transaction_time": "2026-01-01 84:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 77,
+            "transaction_time": "2026-01-01 85:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 78,
+            "transaction_time": "2026-01-01 86:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 79,
+            "transaction_time": "2026-01-01 87:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 80,
+            "transaction_time": "2026-01-01 88:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 81,
+            "transaction_time": "2026-01-01 89:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 82,
+            "transaction_time": "2026-01-01 90:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 83,
+            "transaction_time": "2026-01-01 91:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 84,
+            "transaction_time": "2026-01-01 92:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 85,
+            "transaction_time": "2026-01-01 93:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 86,
+            "transaction_time": "2026-01-01 94:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 87,
+            "transaction_time": "2026-01-01 95:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 88,
+            "transaction_time": "2026-01-01 96:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 89,
+            "transaction_time": "2026-01-01 97:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 90,
+            "transaction_time": "2026-01-01 98:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 91,
+            "transaction_time": "2026-01-01 99:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 92,
+            "transaction_time": "2026-01-01 100:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 93,
+            "transaction_time": "2026-01-01 101:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 94,
+            "transaction_time": "2026-01-01 102:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 95,
+            "transaction_time": "2026-01-01 103:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 96,
+            "transaction_time": "2026-01-01 104:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 97,
+            "transaction_time": "2026-01-01 105:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 98,
+            "transaction_time": "2026-01-01 106:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 99,
+            "transaction_time": "2026-01-01 107:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          },
+          {
+            "id": 100,
+            "transaction_time": "2026-01-01 108:00:00",
+            "account_name": "测试对象",
+            "card_number": "TEST-CARD",
+            "amount": 10,
+            "debit_credit_flag": "credit",
+            "transaction_type": "转账",
+            "opponent_name": "高频待调对象",
+            "opponent_account": "WAIT-ACCOUNT"
+          }
+        ]
+      },
+      "expect": {
+        "success": true,
+        "datasets": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "order": 30,
+  "ui": {
+    "showInAnalysisSidebar": true,
+    "icon": "Document",
+    "order": 30,
+    "view": "pending_statement",
+    "resultType": "table"
+  }
+}

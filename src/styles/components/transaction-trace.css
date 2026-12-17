@@ -1,0 +1,56 @@
+.transaction-trace-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.transaction-trace-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.transaction-trace-header h2 {
+  margin: 0;
+  color: #263445;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.transaction-trace-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.transaction-trace-graph-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.transaction-trace-drawer-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.transaction-trace-time-window,
+.transaction-trace-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.transaction-trace-time-input {
+  width: 100px;
+}
