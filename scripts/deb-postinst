@@ -1,11 +1,11 @@
 #!/bin/bash
-# postinst script for ljxt deb package
-# 安装后自动配置 GPU 兼容性
+# postinst script for lian-jing-system deb package
+# 安装后自动配置银河麒麟 ARM64 / Wayland 兼容性启动包装器（幂等兜底）
 
 set -e
 
 APP_DIR="/opt/廉镜系统"
-EXE_NAME="ljxt"
+EXE_NAME="lian-jing-system"
 EXE_PATH="${APP_DIR}/${EXE_NAME}"
 REAL_PATH="${APP_DIR}/${EXE_NAME}.real"
 
@@ -14,30 +14,46 @@ if [ ! -d "$APP_DIR" ] || [ ! -f "$EXE_PATH" ]; then
     exit 0
 fi
 
-# 检查是否已经是包装器脚本
+# 检查是否已经是包装器脚本（幂等保护，避免重复包裹）
 if head -1 "$EXE_PATH" 2>/dev/null | grep -q "^#!/bin/bash"; then
     exit 0
 fi
 
-# 备份原文件
+# 备份原二进制文件
 if [ ! -f "$REAL_PATH" ]; then
     cp -a "$EXE_PATH" "$REAL_PATH"
 fi
 
-# 创建包装器脚本
+# 创建兼容性包装器脚本
 cat > "$EXE_PATH" << 'WRAPPER'
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REAL_BIN="$SCRIPT_DIR/ljxt.real"
-[ ! -f "$REAL_BIN" ] && { echo "错误: 找不到 $REAL_BIN"; exit 1; }
-export ELECTRON_DISABLE_GPU=1 DISABLE_HARDWARE_ACCELERATION=1 CHROMIUM_DISABLE_GPU=1
-export ELECTRON_DISABLE_GPU_PROCESS=1 MESA_LOADER_DRIVER_OVERRIDE=softpipe GALLIUM_DRIVER=llvmpipe
-export LLVMPIPE_FORCE_CPU=1 GDK_BACKEND=x11 MOZ_ENABLE_WAYLAND=0 ELECTRON_OZONE_PLATFORM_HINT=x11
-export DISABLE_WAYLAND=1 DISABLE_VULKAN=1 VK_ICD_FILENAMES=/dev/null
-exec "$REAL_BIN" "$@" --disable-gpu --disable-gpu-compositing --disable-gpu-rasterization \
-    --disable-gpu-process --disable-hardware-acceleration --no-sandbox --disable-dev-shm-usage \
-    --ozone-platform=x11 --use-gl=swiftshader --use-angle=swiftshader \
-    --disable-features=VaapiVideoDecoder,PlatformDecoder,Vulkan,OopRasterization,SkiaRenderer,HardwareAcceleration,VizDisplayCompositor
+REAL_BIN="$SCRIPT_DIR/lian-jing-system.real"
+if [ ! -f "$REAL_BIN" ]; then
+    echo "错误: 找不到 $REAL_BIN" >&2
+    exit 1
+fi
+
+# 从 /usr/share/applications 或 /opt 等只读目录启动时，切回用户家目录
+if [ ! -w "$(pwd)" ] && [ -n "$HOME" ] && [ -d "$HOME" ]; then
+    cd "$HOME" || true
+fi
+
+export ELECTRON_DISABLE_SANDBOX=1
+export ELECTRON_DISABLE_GPU=1
+export DISABLE_HARDWARE_ACCELERATION=1
+export CHROMIUM_DISABLE_GPU=1
+export GDK_BACKEND=x11
+export MOZ_ENABLE_WAYLAND=0
+export ELECTRON_OZONE_PLATFORM_HINT=x11
+
+exec "$REAL_BIN" \
+    --no-sandbox \
+    --disable-gpu \
+    --disable-gpu-compositing \
+    --ozone-platform=x11 \
+    --disable-dev-shm-usage \
+    "$@"
 WRAPPER
 
 chmod 755 "$EXE_PATH"

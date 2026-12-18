@@ -7,7 +7,7 @@ import { Knex } from 'knex';
 import { injectable, inject } from 'inversify';
 import { TYPES } from '../di/types';
 import * as logger from '../utils/logger';
-import { getCaseDatabaseInfo } from '../database/knex';
+import { getCaseDatabaseInfo, getProjectRoot } from '../database/knex';
 import { WorkerManager } from '../workers/WorkerManager';
 import { MoneyFlowGraphBuilder } from './analysis/MoneyFlowGraphBuilder';
 import { MoneyFlowQueryBuilder } from './analysis/MoneyFlowQueryBuilder';
@@ -233,13 +233,20 @@ export class MoneyFlowService implements IMoneyFlowService {
                 }
             }
 
+            let projectRoot: string;
+            try {
+                projectRoot = getProjectRoot();
+            } catch {
+                projectRoot = process.cwd();
+            }
+
             const result = await this.workerManager.runTask<{ cycles: string[][]; truncated: boolean } | string[][]>('DETECT_CYCLES', {
                 caseId,
                 dbPath,
                 targetAccounts,
                 threshold,
                 maxDepth,
-                projectRoot: process.cwd(),
+                projectRoot,
             });
             if (Array.isArray(result)) return { cycles: result, truncated: false };
             return { cycles: result?.cycles || [], truncated: Boolean(result?.truncated) };

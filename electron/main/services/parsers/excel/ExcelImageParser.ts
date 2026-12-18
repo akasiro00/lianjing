@@ -3,6 +3,7 @@ import path from 'path';
 import type { Knex } from 'knex';
 import ExcelJS from 'exceljs';
 import { getContainer, getTypes } from '../../../di/lazyContainer';
+import { getProjectRoot } from '../../../database/knex';
 import * as logger from '../../../utils/logger';
 import { ImportOptions, ImportResult } from '../../ImportTypes';
 import { DataConfigService } from '../../DataConfigService';
@@ -284,7 +285,13 @@ export async function parseExcelWithImages(
     await workbook.xlsx.readFile(options.sourceFile!);
 
     const internalPath = `resources/images/${options.caseId}`;
-    const imageDir = path.join(process.cwd(), internalPath);
+    let baseDir: string;
+    try {
+        baseDir = getProjectRoot();
+    } catch {
+        baseDir = process.cwd();
+    }
+    const imageDir = path.join(baseDir, internalPath);
     if (!fs.existsSync(imageDir)) {
         fs.mkdirSync(imageDir, { recursive: true });
     }

@@ -18,15 +18,47 @@ export interface WorkerTask {
     id?: string;
 }
 
+const MAX_CONSECUTIVE_RESTARTS = 3;
+const RESTART_DELAY_MS = 1000;
+
 @injectable()
 export class WorkerManager extends EventEmitter {
     private worker: Worker | null = null;
     private activeTasks: Map<string, { resolve: Function, reject: Function, onProgress?: Function }> = new Map();
     private isTerminating: boolean = false;
+    private restartTimer: NodeJS.Timeout | null = null;
+    private consecutiveRestarts: number = 0;
+    private isRestartScheduled: boolean = false;
 
     constructor() {
         super();
         this.initWorker();
+    }
+
+    private getWorkerInitData(): { logDir?: string; userDataPath?: string } {
+        const data: { logDir?: string; userDataPath?: string } = {};
+        const logDir = logger.getLogDir();
+        if (logDir) {
+            data.logDir = logDir;
+        }
+        try {
+            const userDataPath = app?.getPath?.('userData');
+            if (userDataPath) {
+                data.userDataPath = userDataPath;
+            }
+        } catch {
+            // app 未就绪时忽略
+        }
+        return data;
+    }
+
+    private rejectAllActiveTasks(reason: Error) {
+        if (this.activeTasks.size === 0) return;
+        const pending = Array.from(this.activeTasks.values());
+        this.activeTasks.clear();
+        for (const task of pending) {
+            task.reject(reason);
+        }
     }
 
     private initWorker() {
@@ -38,27 +70,35 @@ export class WorkerManager extends EventEmitter {
         // 所以我们可以直接在 __dirname 中查找 analysisWorker.js。
 
         const workerPath = path.join(__dirname, 'analysisWorker.js');
-
-        // 检查文件是否存在（可选，便于调试）
-        // 目前我们假设构建过程会将其放置在那里。
+        const workerData = this.getWorkerInitData();
 
         try {
-            this.worker = new Worker(workerPath);
+            const worker = new Worker(workerPath, { workerData });
+            this.worker = worker;
 
-            this.worker.on('message', (message) => {
+            worker.on('message', (message) => {
+                this.consecutiveRestarts = 0;
                 this.handleMessage(message);
             });
 
-            this.worker.on('error', (err: any) => {
-                logger.error('[WorkerManager] Worker 错误', { error: err.message });
-                // 出错时重启 worker?
-                this.restartWorker();
+            worker.on('error', (err: any) => {
+                const errMsg = err?.message || String(err);
+                logger.error('[WorkerManager] Worker 错误', { error: errMsg });
+                if (this.worker === worker) {
+                    this.worker = null;
+                }
+                this.rejectAllActiveTasks(new Error(`Worker 崩溃: ${errMsg}`));
+                this.restartWorker(worker);
             });
 
-            this.worker.on('exit', (code) => {
+            worker.on('exit', (code) => {
+                if (this.worker === worker) {
+                    this.worker = null;
+                }
                 if (code !== 0 && !this.isTerminating) {
                     logger.warn(`[WorkerManager] Worker 以退出码 ${code} 停止`);
-                    this.restartWorker();
+                    this.rejectAllActiveTasks(new Error(`Worker 异常退出 (code=${code})`));
+                    this.restartWorker(worker);
                 }
             });
 
@@ -68,14 +108,38 @@ export class WorkerManager extends EventEmitter {
         }
     }
 
-    private restartWorker() {
-        if (this.worker) {
-            this.worker.terminate();
-            this.worker = null;
+    private restartWorker(failedWorker?: Worker) {
+        if (this.isTerminating || this.isRestartScheduled) {
+            return;
         }
-        if (!this.isTerminating) {
-            setTimeout(() => this.initWorker(), 1000);
+
+        const workerToStop = failedWorker || this.worker;
+        if (workerToStop) {
+            try {
+                workerToStop.terminate();
+            } catch {
+                // 忽略已退出 Worker 的终止错误
+            }
+            if (this.worker === workerToStop) {
+                this.worker = null;
+            }
         }
+
+        if (this.consecutiveRestarts >= MAX_CONSECUTIVE_RESTARTS) {
+            logger.error('[WorkerManager] Worker 连续崩溃达到上限，停止自动重启', {
+                maxRestarts: MAX_CONSECUTIVE_RESTARTS,
+            });
+            return;
+        }
+
+        this.consecutiveRestarts += 1;
+        this.isRestartScheduled = true;
+        this.restartTimer = setTimeout(() => {
+            this.restartTimer = null;
+            this.isRestartScheduled = false;
+            this.initWorker();
+        }, RESTART_DELAY_MS);
+        this.restartTimer.unref?.();
     }
 
     private handleMessage(message: any) {
@@ -134,6 +198,12 @@ export class WorkerManager extends EventEmitter {
 
     public terminate() {
         this.isTerminating = true;
+        if (this.restartTimer) {
+            clearTimeout(this.restartTimer);
+            this.restartTimer = null;
+        }
+        this.isRestartScheduled = false;
+        this.rejectAllActiveTasks(new Error('Worker 已终止'));
         if (this.worker) {
             this.worker.terminate();
             this.worker = null;

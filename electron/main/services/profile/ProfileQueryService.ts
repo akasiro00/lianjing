@@ -6,7 +6,9 @@ import { IDCardCleaner } from '../cleaners';
 import * as logger from '../../utils/logger';
 import { ProfileMapper } from '../../database/mappers/ProfileMapper';
 
+import fs from 'fs';
 import path from 'path';
+import { getProjectRoot } from '../../database/knex';
 
 /**
  * @file ProfileQueryService.ts
@@ -25,9 +27,19 @@ export class ProfileQueryService {
 
         const normalized = photoPath.replace(/\\/g, '/');
         if (normalized.startsWith('resources/')) {
-            const resolved = path.join(process.cwd(), photoPath);
-            // logger.debug(`[ProfileQuery] Resolved resource path: ${photoPath} -> ${resolved}`);
-            return resolved;
+            try {
+                const projectRootPath = path.join(getProjectRoot(), photoPath);
+                if (fs.existsSync(projectRootPath)) {
+                    return projectRootPath;
+                }
+                const cwdPath = path.join(process.cwd(), photoPath);
+                if (fs.existsSync(cwdPath)) {
+                    return cwdPath;
+                }
+                return projectRootPath;
+            } catch {
+                return path.join(process.cwd(), photoPath);
+            }
         }
 
         // @ts-ignore
