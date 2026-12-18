@@ -73,11 +73,16 @@
         "category": "Office",
         "maintainer": "sjfx",
         "executableName": "lian-jing-system",
+        "executableArgs": [
+            "--no-sandbox",
+            "--disable-gpu",
+            "--disable-gpu-compositing",
+            "--ozone-platform=x11"
+        ],
         "desktop": {
             "entry": {
                 "Name": "廉镜系统",
                 "Comment": "廉镜数据分析系统",
-                "Exec": "\"/opt/廉镜系统/lian-jing-system\" --no-sandbox --disable-gpu --disable-gpu-compositing --ozone-platform=x11 %U",
                 "Categories": "Office;Application;",
                 "StartupWMClass": "lian-jing-system"
             }

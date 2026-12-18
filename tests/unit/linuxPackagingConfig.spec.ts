@@ -5,19 +5,19 @@ import { describe, expect, it } from 'vitest';
 const repoRoot = path.resolve(__dirname, '../..');
 
 describe('Linux (银河麒麟 ARM64) 打包与启动脚本配置', () => {
-    it('electron-builder.json 正确配置可执行文件名、desktop Exec 与 deb.afterInstall', () => {
+    it('electron-builder.json 正确配置可执行文件名、executableArgs 与 deb.afterInstall（禁止在 desktop.entry 写 Exec）', () => {
         const builderConfig = JSON.parse(
             fs.readFileSync(path.join(repoRoot, 'electron-builder.json'), 'utf8'),
         );
 
         expect(builderConfig.linux.executableName).toBe('lian-jing-system');
+        expect(builderConfig.linux?.desktop?.entry?.Exec).toBeUndefined();
 
-        const execCmd: string = builderConfig.linux?.desktop?.entry?.Exec || '';
-        expect(execCmd).toContain('"/opt/廉镜系统/lian-jing-system"');
-        expect(execCmd).toContain('--no-sandbox');
-        expect(execCmd).toContain('--disable-gpu');
-        expect(execCmd).toContain('--disable-gpu-compositing');
-        expect(execCmd).toContain('--ozone-platform=x11');
+        const execArgs: string[] = builderConfig.linux?.executableArgs || [];
+        expect(execArgs).toContain('--no-sandbox');
+        expect(execArgs).toContain('--disable-gpu');
+        expect(execArgs).toContain('--disable-gpu-compositing');
+        expect(execArgs).toContain('--ozone-platform=x11');
 
         expect(builderConfig.deb?.afterInstall).toBe('scripts/deb-postinst');
         const fpmArgs: string[] = builderConfig.deb?.fpm || [];
